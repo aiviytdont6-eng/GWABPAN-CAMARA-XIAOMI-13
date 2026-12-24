@@ -1,0 +1,6 @@
+{
+  "name": "ABHI AI CAMERA",
+  "description": "Web camera studio with live hardware capability detection, WebGL 3D LUT color grading, video recording, non-destructive photo editing, multi-frame astro stacking, and opt-in AI scene and look analysis.",
+  "requestFramePermissions": ["camera", "microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

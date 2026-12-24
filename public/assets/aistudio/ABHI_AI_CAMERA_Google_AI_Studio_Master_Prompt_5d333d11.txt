@@ -1,0 +1,497 @@
+ABHI AI CAMERA — MASTER BUILD SPECIFICATION FOR GOOGLE AI STUDIO
+Version: 1.0
+Target: Native Android application
+App name: ABHI AI CAMERA
+Package ID: com.abhi.aicamera
+Primary build environment: Google AI Studio — Build mode — Build an Android app
+Preferred stack: Kotlin + Jetpack Compose + CameraX + Camera2 interop
+
+============================================================
+IMPORTANT BUILD INSTRUCTIONS
+============================================================
+
+Build a REAL NATIVE ANDROID CAMERA APPLICATION, not a website, not a WebView, and not a UI-only prototype.
+
+Use Kotlin and Jetpack Compose for the application UI. Use CameraX for lifecycle-aware camera preview, image capture and video capture where appropriate. Use Camera2 APIs / Camera2 interop for advanced camera capabilities that CameraX does not expose directly.
+
+Create a clean, modular, compilable Android project. Do not put the entire app into one Kotlin source file. Organize code into separate packages and files for camera, AI, image processing, video, gallery, settings, data models, and UI.
+
+Do not pretend a feature works if the phone hardware or Android API does not support it. Detect device capabilities at runtime, show supported/unsupported status, and disable unavailable controls with a clear explanation. Do not fake 4K/8K capture, RAW, LOG, optical zoom, moon detail, or manual exposure.
+
+Build incrementally. First make a working camera foundation, then implement the modules in stages. After each stage, compile/build, fix errors, and preserve all previously working features. Do not replace working native camera code with mock UI.
+
+============================================================
+1. PRODUCT VISION AND DESIGN
+============================================================
+
+Create ABHI AI CAMERA: a premium all-in-one Android camera, computational photography, AI camera assistant, professional video camera, and advanced photo editor.
+
+Design language:
+- Premium, minimal, professional camera interface.
+- Dark charcoal/black background with restrained amber/yellow accent.
+- High-contrast white text and readable controls.
+- Camera viewfinder takes priority and remains uncluttered.
+- Large tactile shutter button.
+- Smooth transitions, haptic feedback where appropriate.
+- Support portrait and landscape orientation.
+- Support accessibility font scaling and screen sizes.
+- Avoid excessive gradients, decorative cards, or fake camera controls.
+- Show actual camera state and actual hardware capabilities.
+
+Main navigation:
+1. Camera
+2. Video
+3. Pro
+4. Gallery
+5. Editor
+6. LUT Studio
+7. AI Lab
+8. Settings
+
+============================================================
+2. CAMERA FOUNDATION
+============================================================
+
+Implement:
+- Live rear/front camera preview.
+- Switch between available physical cameras and logical multi-camera devices.
+- Show available ultra-wide, wide, telephoto lenses only when exposed by the device.
+- Zoom slider and quick zoom buttons based on actual zoomState / camera characteristics.
+- Pinch-to-zoom.
+- Flash off / auto / on where available.
+- Torch for video/preview where available.
+- Camera timer.
+- Grid overlays: thirds, golden ratio, diagonals, horizon level.
+- Aspect ratio choices: sensor/default, 4:3, 16:9, 1:1, full screen, where supported.
+- Photo capture and save to MediaStore in an ABHI AI CAMERA album.
+- Thumbnail of last captured photo and gallery access.
+- Double-tap or dedicated control to switch front/rear camera.
+- Tap-to-focus and tap-to-meter.
+- Focus and exposure lock.
+- Focus peaking where technically feasible.
+- Histogram and clipping warnings as optional overlays.
+- Correct preview-to-sensor coordinate mapping, accounting for rotation, crop, front-camera mirroring, zoom and display scaling.
+
+Use CameraX Preview, ImageCapture, ImageAnalysis and VideoCapture where appropriate. Use Camera2 interop for supported advanced controls. Respect lifecycle, permission handling, camera contention and device-specific quirks.
+
+============================================================
+3. REAL-TIME AI FACE DETECTION
+============================================================
+
+Implement on-device face detection:
+- Detect multiple faces in real time.
+- Draw stable face boxes or subtle corner brackets.
+- Show face landmarks / face direction only where supported by the selected ML model.
+- Select the primary face based on size, position, tracking continuity or user selection.
+- Face tracking should remain stable as subjects move.
+- Optional eye/face focus assistance where supported; do not claim eye autofocus unless the camera hardware/API provides it.
+- Avoid saving face data or sending frames to a server by default.
+- Provide privacy controls and a clear explanation of any optional cloud AI feature.
+
+Use ML Kit Face Detection or another maintained on-device model. Use ImageAnalysis with KEEP_ONLY_LATEST, throttle analysis to protect frame rate, and close every ImageProxy reliably. Reuse detector instances; do not instantiate a detector on every frame.
+
+============================================================
+4. ACCURATE AI SUBJECT / OBJECT TRACKING
+============================================================
+
+Implement:
+- Real-time object detection.
+- Track selected object across frames with stable tracking IDs.
+- Tap an object to select and track it.
+- Show a calibrated tracking overlay that matches the preview exactly.
+- Handle device rotation, sensor orientation, crop rect, preview scale type, front camera mirroring and zoom ratio.
+- Smooth box movement without excessive lag.
+- If tracking is lost, show a brief lost-target state and attempt reacquisition.
+- Optional subject tracking lock.
+- Track people, pets, vehicles and common objects according to model capability.
+- Do not claim cinematic autofocus tracking unless the device camera supports continuous autofocus and the app successfully coordinates focus metering.
+- Display FPS / AI status in a developer diagnostics screen.
+
+Use ML Kit object detection for baseline detection and tracking. Design an abstraction so a custom LiteRT/TFLite detector or segmentation model can be added later. Do not claim ML Kit detects every object category. Use GPU acceleration only where supported.
+
+============================================================
+5. TAP TO FOCUS / METERING
+============================================================
+
+Implement tap-to-focus using CameraX FocusMeteringAction or Camera2 equivalents:
+- Convert touch coordinates from the displayed PreviewView into camera metering coordinates correctly.
+- Show a focus indicator at the tapped location.
+- Start AF/AE metering.
+- Show focus success / scanning / failure feedback when available.
+- Provide focus and exposure lock.
+- Provide separate exposure compensation slider.
+- Do not show a false focus-confirmation animation when the camera reports failure.
+
+============================================================
+6. AI SCENE RECOGNITION
+============================================================
+
+Create on-device scene classification / scene understanding:
+- Portrait
+- Landscape
+- Night
+- Sunset / sunrise
+- Food
+- Pet / animal
+- Architecture
+- Document / text
+- Sports / action
+- Beach / sky
+- Moon / night sky (as a suggestion only; not proof of astronomical recognition)
+
+Suggest appropriate settings, not force them without user approval. Examples:
+- Sports/action: suggest faster shutter.
+- Night: suggest support / night mode / longer exposure when safe.
+- Landscape: suggest lower ISO and stable capture.
+- Portrait: suggest face priority and suitable lens.
+- Document: suggest document capture mode.
+
+Use a small on-device ML model where possible. Gemini/cloud image understanding must be opt-in and must not be used for continuous camera frames by default. Provide privacy, network and cost warnings before cloud analysis.
+
+============================================================
+7. SMART COMPOSITION ASSIST
+============================================================
+
+Implement:
+- Rule-of-thirds grid.
+- Horizon / level indicator using device sensors.
+- Subject placement guidance.
+- Headroom and leading-room hints for portraits.
+- Symmetry / centered composition hints where feasible.
+- Landscape horizon warning.
+- Optional golden ratio / diagonal guides.
+- Simple, non-intrusive suggestions; never block capture.
+- Explain that composition advice is an assistive heuristic, not an objective quality score.
+
+============================================================
+8. PROFESSIONAL PHOTO CONTROLS
+============================================================
+
+Create a Pro mode with capability-aware controls:
+- ISO.
+- Shutter / exposure time.
+- Manual focus distance.
+- White balance / color temperature where supported.
+- Exposure compensation.
+- Metering mode where supported.
+- AF mode where supported.
+- RAW + JPEG capture where supported.
+- Histogram and highlight/shadow clipping.
+- Live exposure information.
+- Save original files and optional edited JPEG separately.
+
+Read CameraCharacteristics and available request/result keys before exposing controls. Respect min/max ranges, exposure time limits, frame duration, ISO range and hardware level. If a manual control is unsupported, show it as unavailable rather than simulating it.
+
+============================================================
+9. FAST SHUTTER / ACTION PHOTOGRAPHY
+============================================================
+
+Implement an action / sports mode:
+- Prioritize short exposure times when light permits.
+- Offer shutter presets such as Auto, 1/250, 1/500, 1/1000, 1/2000 only when within device capability.
+- Continuous burst capture with user-controlled duration / frame count.
+- Best-frame selection assistance (sharpness / face / motion heuristic).
+- AF-C / continuous autofocus where supported.
+- Show warnings when low light makes a fast shutter underexpose the image.
+- Avoid promising zero shutter lag; explain device-dependent capture latency.
+- Do not silently lower resolution without telling the user.
+
+============================================================
+10. MOON / GALAXY / ASTROPHOTOGRAPHY
+============================================================
+
+Create a dedicated Astro mode with realistic limitations:
+- Tripod / stability guidance.
+- Manual focus assistance and infinity focus guidance where available.
+- Manual shutter and ISO within hardware limits.
+- Timer / remote capture option.
+- RAW/DNG capture where supported.
+- Long exposure only within actual camera limits.
+- Burst / multi-frame capture and alignment/stacking pipeline as a later module.
+- Dark-frame / noise-reduction workflow only if technically implemented.
+- Moon exposure presets as starting points, not guaranteed values.
+- Moon focus and exposure assistance.
+- Galaxy / Milky Way capture guidance: dark sky, tripod, low light pollution, suitable lens and long exposure.
+- Warn that many phones cannot capture detailed galaxies due to small sensors, fixed apertures, limited exposure time, light pollution and computational processing.
+- Do not generate fake stars, fake moon craters or fabricated astronomical detail in a mode labelled as an authentic photograph.
+- Clearly label AI-generated enhancement separately from original capture.
+- Preserve original RAW/DNG and provide a non-destructive edit copy.
+
+============================================================
+11. HIGH RESOLUTION, RAW, LOG AND VIDEO
+============================================================
+
+Still photography:
+- Query supported output sizes and maximum still capture resolution.
+- Support RAW/DNG only when Camera2 reports RAW capability and the camera provides a RAW output.
+- Support JPEG / JPEG Ultra HDR / HEIC only where supported by device and Android version.
+- Never label an upscaled image as native 4K/8K sensor capture.
+- Offer high-resolution export and AI upscaling as separate, clearly labelled options.
+- Show source resolution and export resolution.
+
+Video:
+- CameraX VideoCapture or Camera2-based recording as appropriate.
+- Query supported video sizes, frame rates, dynamic range profiles, stabilization and encoder capabilities.
+- Offer 720p / 1080p / 4K / 8K only if actually supported by the selected camera and encoder.
+- Offer 24 / 30 / 60 / 120 fps only where supported.
+- Audio recording permission and microphone control.
+- Video stabilization options only when supported.
+- Bitrate / codec selection only when supported.
+- LOG video profile only when the device exposes a supported log profile or a valid vendor API. Otherwise offer a clearly labelled flat-look recording LUT workflow, not fake sensor LOG.
+- HDR video only where supported.
+- Show remaining storage and thermal warnings.
+
+Important distinction:
+- RAW/DNG is a still-photo sensor-data format.
+- LOG is a video gamma/profile workflow.
+- Do not call a RAW photo “LOG photo”.
+- 4K/8K recording and high-resolution still images are different capabilities.
+
+============================================================
+12. LIVE LUT / CUSTOM COLOR GRADING ENGINE
+============================================================
+
+Build a GPU-based live color pipeline:
+- Import .cube 3D LUT files.
+- Validate LUT dimensions and file contents.
+- Preview LUTs in real time.
+- LUT intensity slider.
+- Enable / disable LUT.
+- Save favorite LUTs and custom presets.
+- Export and import preset packs.
+- Apply the exact selected grading pipeline to the saved photo when possible.
+- Provide before/after preview.
+- Non-destructive editing: preserve original capture.
+
+Manual grading:
+- Exposure
+- Contrast
+- Highlights
+- Shadows
+- Whites
+- Blacks
+- Temperature
+- Tint
+- Saturation
+- Vibrance
+- HSL per color
+- RGB curves
+- Color wheels: shadows / midtones / highlights
+- Split toning
+- Grain
+- Vignette
+- Sharpening
+- Denoise
+
+Use OpenGL ES or another appropriate GPU rendering pipeline for live preview. Keep preview processing efficient and avoid copying full-resolution frames unnecessarily. The final photo render should use a high-quality full-resolution processing path, not merely a screenshot of the preview.
+
+============================================================
+13. AI REFERENCE IMAGE COLOR MATCH
+============================================================
+
+Implement a reference-look workflow:
+1. User selects an image from the gallery as a reference.
+2. Extract a representative color palette.
+3. Analyze tonal distribution, shadows, midtones, highlights, white balance, contrast, saturation and dominant hues.
+4. Generate a suggested grading preset or 3D LUT approximation.
+5. Show a side-by-side reference / live camera preview.
+6. Adjust match strength.
+7. Allow user to save the look as a named preset.
+8. Apply the look to new captures and editor projects.
+
+Important:
+- Color matching should adapt to different lighting and subject matter.
+- Include skin-tone protection / skin-tone-aware controls.
+- Do not promise an exact match across different scenes, cameras or lighting.
+- Keep original image data untouched.
+- Allow manual correction after AI matching.
+- Reference image remains local unless the user explicitly opts into cloud analysis.
+
+============================================================
+14. ADVANCED PHOTO EDITOR
+============================================================
+
+Create a non-destructive editor with:
+- Crop, rotate, straighten, perspective correction.
+- Exposure, contrast, highlights, shadows, whites, blacks.
+- HSL, curves, color wheels, split tone.
+- LUTs and custom presets.
+- Selective masks / brush / linear and radial gradients.
+- Face / subject / sky selection only when a model can reliably provide it.
+- Background blur / background replacement as optional AI tools.
+- Object removal as an optional AI tool; clearly show processing status and avoid claiming perfect reconstruction.
+- Denoise and sharpen.
+- Grain and vignette.
+- Before / after compare.
+- Undo / redo history.
+- Save as new copy, preserve original.
+- Export size, format and quality controls.
+- Export metadata controls.
+
+Use a layer/mask-based edit document model. Do not flatten edits until export.
+
+============================================================
+15. GALLERY AND FILE MANAGEMENT
+============================================================
+
+Implement:
+- In-app photo/video gallery.
+- Albums and date sorting.
+- Filter by RAW, JPEG, video, favorites and edited.
+- Show image dimensions, file format and capture metadata.
+- Open original or edited version.
+- Share / delete with Android MediaStore permissions and user confirmation.
+- Never delete original automatically.
+- Optional sidecar edit metadata to preserve non-destructive edit history.
+
+============================================================
+16. PERFORMANCE, BATTERY AND PRIVACY
+============================================================
+
+- On-device processing by default.
+- No uploading of camera frames without explicit consent.
+- Use efficient frame analysis and backpressure.
+- Reuse ML model instances.
+- Use coroutines / executors safely.
+- Close ImageProxy and image resources on all success and failure paths.
+- Handle app backgrounding and camera release.
+- Monitor thermal state and reduce AI frame rate / preview resolution when needed.
+- Provide AI processing quality settings: Battery Saver, Balanced, High Performance.
+- Do not block camera preview while AI inference is running.
+- Provide clear permission rationale.
+- Do not request location, contacts or unrelated permissions unless a feature genuinely needs them.
+
+============================================================
+17. ARCHITECTURE AND PROJECT STRUCTURE
+============================================================
+
+Use modular packages / files, for example:
+
+app/
+  MainActivity.kt
+  navigation/
+  ui/
+    camera/
+    video/
+    pro/
+    gallery/
+    editor/
+    lut/
+    astro/
+    settings/
+  camera/
+    CameraController
+    CameraCapabilities
+    FocusMeteringController
+    CaptureController
+    VideoRecordingController
+    CameraCoordinateMapper
+  ai/
+    FaceDetectionEngine
+    ObjectTrackingEngine
+    SceneRecognitionEngine
+    CompositionAssistant
+    ReferenceColorAnalyzer
+  imaging/
+    LutParser
+    LutRenderer
+    ColorGradingPipeline
+    ImageExportManager
+    RawCaptureManager
+    ImageStackingEngine
+  data/
+    PresetRepository
+    GalleryRepository
+    EditProjectRepository
+  model/
+    CameraCapability models
+    Detection models
+    LUT models
+    Edit document models
+
+Use dependency injection only if it improves maintainability. Add unit tests for LUT parsing, coordinate transforms, capability filtering and edit-document serialization.
+
+============================================================
+18. BUILD PHASES — DO NOT ATTEMPT EVERYTHING AS MOCK UI
+============================================================
+
+Phase 1: Working native camera foundation
+- Camera preview, capture, front/rear switching, zoom, flash, permissions, gallery save.
+- Build and test on a physical phone.
+
+Phase 2: Correct camera geometry and focus
+- Tap-to-focus, exposure metering, overlay coordinate mapper, grid and horizon level.
+- Test front/back, portrait/landscape, zoom and crop.
+
+Phase 3: AI camera
+- Face detection, object detection/tracking, scene recognition, composition suggestions.
+- Show actual inference status and FPS.
+
+Phase 4: Pro photo and fast shutter
+- Camera capability inspection, ISO, shutter, focus, WB, RAW, burst and action mode.
+
+Phase 5: Live color engine
+- GPU LUT rendering, .cube import, live preview, manual grading and preset save.
+
+Phase 6: Reference color matching
+- Reference import, palette extraction, tone analysis, suggested preset/LUT, live comparison.
+
+Phase 7: Video and astro
+- Video recording, supported frame rates/resolutions, stabilization, supported LOG/HDR.
+- Astro mode, moon workflow, long exposure limits and stacking where feasible.
+
+Phase 8: Advanced editor
+- Non-destructive edits, masks, curves, layers, AI tools and export.
+
+Phase 9: Device testing and release
+- Test on target devices, thermal/performance checks, permissions, storage, crash handling, APK/AAB build.
+
+At the end of each phase:
+1. Run Gradle build.
+2. Fix all compile errors.
+3. Report implemented features versus placeholders.
+4. List hardware-dependent features.
+5. Do not proceed by silently breaking earlier modules.
+
+============================================================
+19. REQUIRED FIRST RESPONSE FROM THE BUILD AGENT
+============================================================
+
+Before writing code, inspect the project environment and confirm that the Android app build target is selected.
+
+Then create the project skeleton and implement Phase 1 as a working native Android camera app. Do not attempt to fake all advanced functions in the first build.
+
+Show a checklist with:
+- Implemented and tested
+- Implemented but not device-tested
+- Planned
+- Unsupported by current device / API
+
+Then continue to Phase 2 when Phase 1 builds successfully.
+
+============================================================
+20. TARGET DEVICE TESTING
+============================================================
+
+Primary target device should be configurable by the user. During setup, read the actual device model and camera capabilities. Do not hard-code a particular phone's capabilities.
+
+If the target phone is Xiaomi 13 Pro, inspect each rear and front camera independently. Query CameraCharacteristics for:
+- Hardware level
+- Available capabilities
+- Stream configuration map
+- Maximum output sizes
+- RAW support
+- Sensor sensitivity range
+- Exposure time range
+- Focus distance range
+- Available focal lengths
+- Available AE / AF modes
+- Flash availability
+- High-speed video configurations
+- Dynamic range profiles where available
+- Stabilization support
+
+Never assume all lenses expose the same features.
+
+FINAL PRODUCT REQUIREMENT:
+Deliver a genuinely functioning, modular, native Android camera app named ABHI AI CAMERA. Prioritize correct camera behavior, truthful hardware capability reporting, reliable capture, privacy, and image quality over a large number of non-functional UI controls.
