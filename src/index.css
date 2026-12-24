@@ -6,11 +6,13 @@
   --font-sans: "DM Sans", system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
-  --color-obsidian: #080809;
-  --color-charcoal: #111114;
-  --color-graphite: #18181d;
-  --color-amber-opt: #f2b705;
-  --color-amber-opt-hover: #f7c733;
+  --color-obsidian: #030304;
+  --color-charcoal: #0b0b0e;
+  --color-graphite: #141418;
+  --color-amber-opt: #00f0ff;
+  --color-amber-opt-hover: #5ff7ff;
+  --color-neon-cyan: #00f0ff;
+  --color-neon-magenta: #ff2e93;
 }
 
 @layer base {
@@ -18,8 +20,8 @@
   body,
   #root {
     min-height: 100%;
-    background-color: #080809;
-    color: #f4f4f5;
+    background-color: #030304;
+    color: #fafafa;
     font-family: var(--font-sans);
   }
 
@@ -27,7 +29,7 @@
   a,
   select,
   input[type="range"] {
-    outline-color: #f2b705;
+    outline-color: #00f0ff;
   }
 
   .tabular-nums {
@@ -35,7 +37,7 @@
   }
 }
 
-/* Precision camera range sliders */
+/* Precision monochrome & neon range sliders */
 input[type="range"].cam-slider {
   -webkit-appearance: none;
   appearance: none;
@@ -52,7 +54,7 @@ input[type="range"].cam-slider:disabled {
 
 input[type="range"].cam-slider::-webkit-slider-runnable-track {
   height: 2px;
-  background: rgba(255, 255, 255, 0.22);
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.32), rgba(0, 240, 255, 0.45));
   border-radius: 999px;
 }
 
@@ -63,19 +65,20 @@ input[type="range"].cam-slider::-webkit-slider-thumb {
   width: 14px;
   height: 14px;
   border-radius: 999px;
-  background: #f2b705;
-  border: 2px solid #080809;
-  box-shadow: 0 0 0 1px rgba(242, 183, 5, 0.5);
-  transition: transform 150ms cubic-bezier(0.16, 1, 0.3, 1);
+  background: #ffffff;
+  border: 2px solid #030304;
+  box-shadow: 0 0 8px rgba(0, 240, 255, 0.75);
+  transition: transform 150ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 150ms ease;
 }
 
 input[type="range"].cam-slider::-webkit-slider-thumb:hover {
-  transform: scale(1.15);
+  transform: scale(1.18);
+  box-shadow: 0 0 12px rgba(0, 240, 255, 0.95);
 }
 
 input[type="range"].cam-slider::-moz-range-track {
   height: 2px;
-  background: rgba(255, 255, 255, 0.22);
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.32), rgba(0, 240, 255, 0.45));
   border-radius: 999px;
 }
 
@@ -83,8 +86,9 @@ input[type="range"].cam-slider::-moz-range-thumb {
   width: 14px;
   height: 14px;
   border-radius: 999px;
-  background: #f2b705;
-  border: 2px solid #080809;
+  background: #ffffff;
+  border: 2px solid #030304;
+  box-shadow: 0 0 8px rgba(0, 240, 255, 0.75);
 }
 
 /* Subtle custom scrollbar for dark studio panels */

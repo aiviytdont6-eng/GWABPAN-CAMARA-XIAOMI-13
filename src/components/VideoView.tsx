@@ -1,13 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
-  Activity,
   AudioWaveform,
   Circle,
   Compass,
-  Maximize2,
+  Grid3X3,
   Mic,
   MicOff,
-  Shield,
   Sliders,
   Sparkles,
   Square,
@@ -20,7 +18,11 @@ import type {
   AudioEnhanceProfile,
   AudioSampleRateTarget,
   CubeLut,
+  FramingMaskType,
   GalleryItem,
+  GridOverlayType,
+  LiveFxMode,
+  LiveFxOptions,
   StabilityMode,
   StabilityOptions,
   VideoEnhanceOptions,
@@ -31,6 +33,7 @@ import { WebGlLutRenderer } from "../imaging/webglLutRenderer";
 import { AudioEnhanceEngine, type AudioMeterSnapshot } from "../audio/audioEnhanceEngine";
 import { ProVideoStabilizer } from "../video/proStabilizer";
 import { createThumbnailDataUrl, formatBytes } from "../camera/mediaHelpers";
+import { ViewfinderGuidesOverlay } from "./ViewfinderGuidesOverlay";
 
 interface VideoViewProps {
   camera: CameraStreamState;
@@ -99,7 +102,11 @@ export function VideoView({
   const [videoBitrateMbps, setVideoBitrateMbps] = useState<8 | 16 | 35 | 60>(16);
   const [includeAudio, setIncludeAudio] = useState(true);
   const [bakePipeline, setBakePipeline] = useState(true);
-  const [safeGuides, setSafeGuides] = useState(true);
+  const [gridGuide, setGridGuide] = useState<GridOverlayType>(settings.defaultGrid);
+  const [framingMask, setFramingMask] = useState<FramingMaskType>(
+    settings.defaultFramingMask === "none" ? "2.39:1" : settings.defaultFramingMask
+  );
+  const [showCenterMark, setShowCenterMark] = useState(true);
   const [splitCompare, setSplitCompare] = useState(false);
 
   const [enhance, setEnhance] = useState<VideoEnhanceOptions>({
@@ -143,8 +150,12 @@ export function VideoView({
   const [storageInfo, setStorageInfo] = useState<{ usage: number; quota: number } | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
+  const [liveFx, setLiveFx] = useState<LiveFxOptions>({ mode: "none", intensity: 85 });
+
   const enhanceRef = useRef(enhance);
   enhanceRef.current = enhance;
+  const liveFxRef = useRef(liveFx);
+  liveFxRef.current = liveFx;
   const stabilityRef = useRef(stability);
   stabilityRef.current = stability;
   const splitRef = useRef(splitCompare);
@@ -214,6 +225,7 @@ export function VideoView({
             split: splitRef.current ? 0.5 : 0,
             enhance: curEnh,
             stability: stabVec,
+            liveFx: liveFxRef.current,
             skipDuplicateVideoFrame: false,
           });
 
@@ -397,6 +409,7 @@ export function VideoView({
         `${durationSec.toFixed(1)}s`,
         stability.mode !== "off" ? `Stability: ${stability.mode.toUpperCase()}` : null,
         enhance.enabled && enhance.preset !== "off" ? `Enhance: ${enhance.preset}` : null,
+        liveFx.mode !== "none" ? `FX: ${liveFx.mode}` : null,
         includeAudio
           ? `Audio ${(meter.actualSampleRate / 1000).toFixed(1)}kHz @ ${Math.round(audioOpts.bitrateTarget / 1000)}kbps`
           : "Silent",
@@ -448,7 +461,7 @@ export function VideoView({
   const resTag = actualW >= 3800 ? "4K UHD" : actualW >= 1900 ? "1080p FHD" : actualW > 0 ? `${actualW}×${actualH}` : "—";
 
   return (
-    <div className="flex flex-1 min-h-0 flex-col lg:flex-row bg-[#080809]">
+    <div className="flex flex-1 min-h-0 flex-col lg:flex-row bg-[#030304]">
       <video ref={videoRef} playsInline muted className="hidden" />
 
       {/* Cinema Monitor Stage */}
@@ -460,7 +473,7 @@ export function VideoView({
             <span className="text-zinc-500">·</span>
             <span>{camera.settings.frameRate ? `${Math.round(camera.settings.frameRate)} fps` : `${targetFps} fps target`}</span>
             <span className="text-zinc-500">·</span>
-            <span className={stability.mode !== "off" ? "text-[#f2b705]" : "text-zinc-400"}>
+            <span className={stability.mode !== "off" ? "text-[#00f0ff]" : "text-zinc-400"}>
               {stability.mode === "pro"
                 ? `Pro Stability (${stability.targetResolution.toUpperCase()})`
                 : stability.mode === "standard"
@@ -468,7 +481,7 @@ export function VideoView({
                 : "Stabilizer Off"}
             </span>
             <span className="text-zinc-500">·</span>
-            <span className={enhance.enabled && enhance.preset !== "off" ? "text-[#f2b705]" : "text-zinc-400"}>
+            <span className={enhance.enabled && enhance.preset !== "off" ? "text-[#00f0ff]" : "text-zinc-400"}>
               {enhance.enabled && enhance.preset !== "off" ? `Enhance: ${enhance.preset}` : "Raw Video"}
             </span>
           </div>
@@ -480,7 +493,7 @@ export function VideoView({
               disabled={camera.status !== "active"}
               className={`px-2.5 py-1 rounded border text-[11px] font-medium cursor-pointer disabled:opacity-40 ${
                 splitCompare
-                  ? "border-[#f2b705] bg-[#f2b705]/15 text-[#f2b705]"
+                  ? "border-[#00f0ff] bg-[#00f0ff]/15 text-[#00f0ff]"
                   : "border-white/12 text-zinc-300 hover:border-white/25"
               }`}
             >
@@ -488,14 +501,39 @@ export function VideoView({
             </button>
             <button
               type="button"
-              onClick={() => setSafeGuides((v) => !v)}
-              className={`px-2.5 py-1 rounded border text-[11px] font-medium cursor-pointer ${
-                safeGuides
+              onClick={() => {
+                const order: GridOverlayType[] = ["none", "thirds", "golden", "diagonal"];
+                setGridGuide(order[(order.indexOf(gridGuide) + 1) % order.length]);
+              }}
+              className={`px-2.5 py-1 rounded border text-[11px] font-medium flex items-center gap-1 cursor-pointer ${
+                gridGuide !== "none"
                   ? "border-white/25 bg-white/8 text-white"
                   : "border-white/10 text-zinc-400"
               }`}
             >
-              2.39:1 Guides
+              <Grid3X3 className="h-3 w-3" />
+              <span>
+                {gridGuide === "thirds"
+                  ? "3×3 Grid"
+                  : gridGuide === "golden"
+                  ? "Golden Ratio"
+                  : gridGuide === "diagonal"
+                  ? "Diagonals"
+                  : "Grid Off"}
+              </span>
+            </button>
+            <button
+              type="button"
+              onClick={() =>
+                setFramingMask((m) => (m === "2.39:1" ? "1.85:1" : m === "1.85:1" ? "none" : "2.39:1"))
+              }
+              className={`px-2.5 py-1 rounded border text-[11px] font-mono cursor-pointer ${
+                framingMask !== "none"
+                  ? "border-[#00f0ff]/60 bg-[#00f0ff]/10 text-[#00f0ff]"
+                  : "border-white/10 text-zinc-400"
+              }`}
+            >
+              {framingMask === "none" ? "Mask Off" : framingMask}
             </button>
           </div>
         </div>
@@ -508,30 +546,30 @@ export function VideoView({
               className={`w-full h-full object-cover ${camera.status === "active" ? "block" : "hidden"}`}
             />
 
-            {/* Cinema Safe-Area & 2.39:1 Scope Guides */}
-            {camera.status === "active" && safeGuides && (
-              <div className="pointer-events-none absolute inset-0">
-                <div className="absolute inset-x-0 top-[12%] h-[1px] bg-white/18" />
-                <div className="absolute inset-x-0 bottom-[12%] h-[1px] bg-white/18" />
-                <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 h-4 w-4">
-                  <div className="absolute left-1/2 top-0 bottom-0 w-[1px] bg-white/30" />
-                  <div className="absolute top-1/2 left-0 right-0 h-[1px] bg-white/30" />
-                </div>
+            {/* Cinema Guides & Anamorphic Framing Masks */}
+            {camera.status === "active" && (
+              <>
+                <ViewfinderGuidesOverlay
+                  grid={gridGuide}
+                  framingMask={framingMask}
+                  maskOpacity={settings.framingMaskOpacity}
+                  showCenterMark={showCenterMark}
+                />
                 {stability.mode !== "off" && (
-                  <div className="absolute bottom-3 left-3 bg-black/75 border border-white/10 px-2 py-1 rounded font-mono text-[10px] tabular-nums text-zinc-300">
+                  <div className="pointer-events-none absolute top-3 left-3 bg-black/75 border border-white/10 px-2 py-1 rounded font-mono text-[10px] tabular-nums text-zinc-300">
                     EIS Crop {stabTelemetry.cropPct}% · Roll {stabTelemetry.rollDeg.toFixed(1)}°
                   </div>
                 )}
-              </div>
+              </>
             )}
 
             {/* Split wipe marker */}
             {camera.status === "active" && splitCompare && (
-              <div className="pointer-events-none absolute inset-y-0 left-1/2 w-[1.5px] bg-[#f2b705]">
+              <div className="pointer-events-none absolute inset-y-0 left-1/2 w-[1.5px] bg-[#00f0ff]">
                 <span className="absolute top-3 -translate-x-[calc(100%+8px)] whitespace-nowrap text-[10px] font-mono bg-black/80 px-1.5 py-0.5 rounded text-zinc-200">
                   Original
                 </span>
-                <span className="absolute top-3 translate-x-2 whitespace-nowrap text-[10px] font-mono bg-black/80 px-1.5 py-0.5 rounded text-[#f2b705]">
+                <span className="absolute top-3 translate-x-2 whitespace-nowrap text-[10px] font-mono bg-black/80 px-1.5 py-0.5 rounded text-[#00f0ff]">
                   Enhanced
                 </span>
               </div>
@@ -562,11 +600,11 @@ export function VideoView({
                   </div>
                 </div>
                 <div className="flex items-center gap-1.5">
-                  <span className="font-mono text-[9px] text-[#f2b705] w-5">DSP</span>
+                  <span className="font-mono text-[9px] text-[#00f0ff] w-5">DSP</span>
                   <div className="flex-1 h-1.5 rounded-full bg-white/10 overflow-hidden">
                     <div
                       className={`h-full transition-all duration-75 ${
-                        meter.outputLevel > 0.88 ? "bg-red-500" : "bg-[#f2b705]"
+                        meter.outputLevel > 0.88 ? "bg-red-500" : "bg-[#00f0ff]"
                       }`}
                       style={{ width: `${Math.round(meter.outputLevel * 100)}%` }}
                     />
@@ -578,7 +616,7 @@ export function VideoView({
             {/* Idle Screen */}
             {camera.status !== "active" && (
               <div className="absolute inset-0 flex flex-col items-center justify-center px-6 text-center bg-[#0b0b0e]">
-                <Video className="h-9 w-9 text-[#f2b705] mb-4" />
+                <Video className="h-9 w-9 text-[#00f0ff] mb-4" />
                 <h2 className="font-display text-2xl font-semibold text-white mb-2">
                   Pro Cinema Video & Audio Studio
                 </h2>
@@ -597,7 +635,7 @@ export function VideoView({
                       rawAudioForDsp: audioOpts.enabled,
                     })
                   }
-                  className="px-5 py-2.5 rounded-lg bg-[#f2b705] hover:bg-[#f7c733] text-[#09090b] font-semibold text-sm cursor-pointer"
+                  className="px-5 py-2.5 rounded-lg bg-[#00f0ff] hover:bg-[#5ff7ff] text-[#030304] font-semibold text-sm cursor-pointer"
                 >
                   Enable Cinema Camera & Mic
                 </button>
@@ -614,7 +652,7 @@ export function VideoView({
       </div>
 
       {/* Professional 4-Tab Video Control Deck */}
-      <aside className="w-full lg:w-[356px] shrink-0 border-t lg:border-t-0 lg:border-l border-white/10 bg-[#111114] flex flex-col">
+      <aside className="w-full lg:w-[356px] shrink-0 border-t lg:border-t-0 lg:border-l border-white/10 bg-[#0b0b0e] flex flex-col">
         {/* Record Transport Header */}
         <div className="p-4 border-b border-white/10 flex items-center justify-between gap-4">
           <div>
@@ -661,7 +699,7 @@ export function VideoView({
                 onClick={() => setDeckTab(t.id)}
                 className={`py-2 px-1 rounded text-[11px] font-medium flex flex-col items-center gap-1 cursor-pointer transition-colors ${
                   active
-                    ? "bg-[#f2b705] text-[#09090b] font-semibold"
+                    ? "bg-[#00f0ff] text-[#09090b] font-semibold"
                     : "text-zinc-300 hover:text-white"
                 }`}
               >
@@ -683,7 +721,7 @@ export function VideoView({
                     Actual: {actualW || "—"}×{actualH || "—"}
                   </span>
                 </div>
-                <div className="grid grid-cols-3 gap-1 bg-[#18181d] p-1 rounded-md">
+                <div className="grid grid-cols-3 gap-1 bg-[#141418] p-1 rounded-md">
                   {(["720p", "1080p", "4k"] as const).map((r) => (
                     <button
                       key={r}
@@ -691,14 +729,14 @@ export function VideoView({
                       disabled={recording}
                       onClick={() => void applyVideoPreset(r, targetFps)}
                       className={`py-2 rounded text-xs font-mono cursor-pointer disabled:opacity-40 ${
-                        resolution === r ? "bg-[#f2b705] text-[#09090b] font-semibold" : "text-zinc-300"
+                        resolution === r ? "bg-[#00f0ff] text-[#09090b] font-semibold" : "text-zinc-300"
                       }`}
                     >
                       {r.toUpperCase()}
                     </button>
                   ))}
                 </div>
-                <div className="grid grid-cols-3 gap-1 bg-[#18181d] p-1 rounded-md">
+                <div className="grid grid-cols-3 gap-1 bg-[#141418] p-1 rounded-md">
                   {([24, 30, 60] as const).map((f) => (
                     <button
                       key={f}
@@ -717,7 +755,7 @@ export function VideoView({
 
               <div className="space-y-1.5 border-t border-white/8 pt-4">
                 <span className="block text-xs font-medium text-zinc-300">Video encoding bitrate</span>
-                <div className="grid grid-cols-4 gap-1 bg-[#18181d] p-1 rounded-md">
+                <div className="grid grid-cols-4 gap-1 bg-[#141418] p-1 rounded-md">
                   {([8, 16, 35, 60] as const).map((mbps) => (
                     <button
                       key={mbps}
@@ -726,7 +764,7 @@ export function VideoView({
                       onClick={() => setVideoBitrateMbps(mbps)}
                       className={`py-1.5 rounded text-[11px] font-mono cursor-pointer disabled:opacity-40 ${
                         videoBitrateMbps === mbps
-                          ? "bg-[#f2b705] text-[#09090b] font-semibold"
+                          ? "bg-[#00f0ff] text-[#09090b] font-semibold"
                           : "text-zinc-300"
                       }`}
                     >
@@ -743,7 +781,7 @@ export function VideoView({
                     value={selectedCodec}
                     disabled={recording}
                     onChange={(e) => setSelectedCodec(e.target.value)}
-                    className="w-full rounded border border-white/12 bg-[#18181d] px-3 py-2 text-xs font-mono text-zinc-100"
+                    className="w-full rounded border border-white/12 bg-[#141418] px-3 py-2 text-xs font-mono text-zinc-100"
                   >
                     {supportedCodecs.map((c) => (
                       <option key={c} value={c}>
@@ -756,6 +794,69 @@ export function VideoView({
                 )}
               </div>
 
+              <div className="space-y-2 border-t border-white/8 pt-4">
+                <div className="flex items-center justify-between text-xs">
+                  <span className="font-medium text-zinc-300">Viewfinder guides & framing mask</span>
+                  <button
+                    type="button"
+                    onClick={() => setShowCenterMark((v) => !v)}
+                    className={`font-mono text-[11px] cursor-pointer ${
+                      showCenterMark ? "text-[#00f0ff]" : "text-zinc-500"
+                    }`}
+                  >
+                    Crosshair {showCenterMark ? "ON" : "OFF"}
+                  </button>
+                </div>
+                <div className="grid grid-cols-4 gap-1 bg-[#141418] p-1 rounded-md">
+                  {(
+                    [
+                      ["none", "Off"],
+                      ["thirds", "3×3"],
+                      ["golden", "Phi"],
+                      ["diagonal", "Diag"],
+                    ] as Array<[GridOverlayType, string]>
+                  ).map(([id, label]) => (
+                    <button
+                      key={id}
+                      type="button"
+                      onClick={() => setGridGuide(id)}
+                      className={`py-1 rounded text-[11px] font-mono cursor-pointer ${
+                        gridGuide === id
+                          ? "bg-[#00f0ff] text-[#09090b] font-semibold"
+                          : "text-zinc-300"
+                      }`}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+                <div className="grid grid-cols-3 gap-1 bg-[#141418] p-1 rounded-md">
+                  {(
+                    [
+                      ["none", "No Mask"],
+                      ["2.39:1", "2.39:1"],
+                      ["1.85:1", "1.85:1"],
+                      ["16:9", "16:9"],
+                      ["4:3", "4:3"],
+                      ["1:1", "1:1"],
+                    ] as Array<[FramingMaskType, string]>
+                  ).map(([id, label]) => (
+                    <button
+                      key={id}
+                      type="button"
+                      onClick={() => setFramingMask(id)}
+                      className={`py-1 rounded text-[11px] font-mono cursor-pointer ${
+                        framingMask === id
+                          ? "bg-white text-[#09090b] font-semibold"
+                          : "text-zinc-300"
+                      }`}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
               <label className="flex items-center justify-between text-xs text-zinc-200 border-t border-white/8 pt-4 cursor-pointer">
                 <span>Bake LUT, Enhance & EIS into recording</span>
                 <input
@@ -763,7 +864,7 @@ export function VideoView({
                   checked={bakePipeline}
                   disabled={recording}
                   onChange={(e) => setBakePipeline(e.target.checked)}
-                  className="accent-[#f2b705] h-4 w-4"
+                  className="accent-[#00f0ff] h-4 w-4"
                 />
               </label>
 
@@ -788,7 +889,7 @@ export function VideoView({
                   onClick={() => setEnhance((e) => ({ ...e, enabled: !e.enabled }))}
                   className={`px-3 py-1.5 rounded text-xs font-mono font-semibold cursor-pointer ${
                     enhance.enabled
-                      ? "bg-[#f2b705] text-[#09090b]"
+                      ? "bg-[#00f0ff] text-[#09090b]"
                       : "border border-white/15 text-zinc-300"
                   }`}
                 >
@@ -817,8 +918,8 @@ export function VideoView({
                     }
                     className={`py-2 px-3 rounded border text-xs font-medium cursor-pointer text-left ${
                       enhance.preset === id && (id === "off" ? !enhance.enabled : enhance.enabled)
-                        ? "border-[#f2b705] bg-[#f2b705]/12 text-[#f2b705]"
-                        : "border-white/10 bg-[#18181d] text-zinc-300 hover:border-white/25"
+                        ? "border-[#00f0ff] bg-[#00f0ff]/12 text-[#00f0ff]"
+                        : "border-white/10 bg-[#141418] text-zinc-300 hover:border-white/25"
                     }`}
                   >
                     {label}
@@ -858,6 +959,49 @@ export function VideoView({
                   );
                 })}
               </div>
+
+              <div className="space-y-2 border-t border-white/10 pt-4">
+                <div className="flex items-center justify-between text-xs">
+                  <span className="font-medium text-zinc-300">B&W & Subtle Neon Shader</span>
+                  <span className="font-mono text-[10px] text-[#00f0ff] tabular-nums">
+                    {liveFx.mode === "none" ? "OFF" : `${liveFx.intensity}%`}
+                  </span>
+                </div>
+                <div className="grid grid-cols-5 gap-1 bg-[#141418] p-1 rounded-md border border-white/8">
+                  {(
+                    [
+                      ["none", "Color"],
+                      ["bw_classic", "B&W"],
+                      ["bw_noir", "Noir"],
+                      ["neon_edge", "Neon"],
+                      ["cyber_noir", "B&W+Neon"],
+                    ] as Array<[LiveFxMode, string]>
+                  ).map(([id, label]) => (
+                    <button
+                      key={id}
+                      type="button"
+                      onClick={() => setLiveFx((prev) => ({ ...prev, mode: id }))}
+                      className={`py-1.5 rounded text-[10px] font-mono cursor-pointer ${
+                        liveFx.mode === id
+                          ? "bg-white text-[#030304] font-semibold"
+                          : "text-zinc-300 hover:text-white"
+                      }`}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+                {liveFx.mode !== "none" && (
+                  <input
+                    type="range"
+                    min={10}
+                    max={100}
+                    value={liveFx.intensity}
+                    onChange={(e) => setLiveFx((prev) => ({ ...prev, intensity: Number(e.target.value) }))}
+                    className="cam-slider"
+                  />
+                )}
+              </div>
             </>
           )}
 
@@ -875,8 +1019,8 @@ export function VideoView({
                     onClick={() => void activateProStabilityPreset("1080p")}
                     className={`py-2.5 px-3 rounded-lg border text-xs font-semibold cursor-pointer disabled:opacity-40 ${
                       stability.mode === "pro" && stability.targetResolution === "1080p"
-                        ? "border-[#f2b705] bg-[#f2b705] text-[#09090b]"
-                        : "border-white/15 bg-[#18181d] text-zinc-100 hover:border-[#f2b705]"
+                        ? "border-[#00f0ff] bg-[#00f0ff] text-[#09090b]"
+                        : "border-white/15 bg-[#141418] text-zinc-100 hover:border-[#00f0ff]"
                     }`}
                   >
                     1080p Pro Stable
@@ -887,8 +1031,8 @@ export function VideoView({
                     onClick={() => void activateProStabilityPreset("4k")}
                     className={`py-2.5 px-3 rounded-lg border text-xs font-semibold cursor-pointer disabled:opacity-40 ${
                       stability.mode === "pro" && stability.targetResolution === "4k"
-                        ? "border-[#f2b705] bg-[#f2b705] text-[#09090b]"
-                        : "border-white/15 bg-[#18181d] text-zinc-100 hover:border-[#f2b705]"
+                        ? "border-[#00f0ff] bg-[#00f0ff] text-[#09090b]"
+                        : "border-white/15 bg-[#141418] text-zinc-100 hover:border-[#00f0ff]"
                     }`}
                   >
                     4K Pro Stable
@@ -898,7 +1042,7 @@ export function VideoView({
 
               <div className="space-y-2 border-t border-white/8 pt-4">
                 <span className="block text-xs font-medium text-zinc-300">Stabilizer intensity</span>
-                <div className="grid grid-cols-3 gap-1 bg-[#18181d] p-1 rounded-md">
+                <div className="grid grid-cols-3 gap-1 bg-[#141418] p-1 rounded-md">
                   {(
                     [
                       ["off", "Off"],
@@ -915,7 +1059,7 @@ export function VideoView({
                       }}
                       className={`py-1.5 rounded text-[11px] font-medium cursor-pointer ${
                         stability.mode === id
-                          ? "bg-[#f2b705] text-[#09090b] font-semibold"
+                          ? "bg-[#00f0ff] text-[#09090b] font-semibold"
                           : "text-zinc-300"
                       }`}
                     >
@@ -931,7 +1075,7 @@ export function VideoView({
                   type="checkbox"
                   checked={stability.horizonLock}
                   onChange={(e) => setStability((s) => ({ ...s, horizonLock: e.target.checked }))}
-                  className="accent-[#f2b705] h-4 w-4"
+                  className="accent-[#00f0ff] h-4 w-4"
                 />
               </label>
 
@@ -953,14 +1097,14 @@ export function VideoView({
                 />
               </div>
 
-              <div className="rounded border border-white/10 bg-[#18181d] p-3 space-y-2 text-xs">
+              <div className="rounded border border-white/10 bg-[#141418] p-3 space-y-2 text-xs">
                 <div className="flex justify-between font-mono tabular-nums">
                   <span className="text-zinc-400">Live shake compensation</span>
-                  <span className="text-[#f2b705]">{Math.round(stabTelemetry.jitter * 100)}%</span>
+                  <span className="text-[#00f0ff]">{Math.round(stabTelemetry.jitter * 100)}%</span>
                 </div>
                 <div className="h-1.5 w-full rounded-full bg-white/10 overflow-hidden">
                   <div
-                    className="h-full bg-[#f2b705] transition-all duration-100"
+                    className="h-full bg-[#00f0ff] transition-all duration-100"
                     style={{ width: `${Math.round(stabTelemetry.jitter * 100)}%` }}
                   />
                 </div>
@@ -997,17 +1141,17 @@ export function VideoView({
                         });
                       }
                     }}
-                    className="p-2 rounded border border-white/15 text-zinc-200 hover:border-[#f2b705] cursor-pointer disabled:opacity-40"
+                    className="p-2 rounded border border-white/15 text-zinc-200 hover:border-[#00f0ff] cursor-pointer disabled:opacity-40"
                     aria-label="Toggle microphone"
                   >
-                    {includeAudio ? <Mic className="h-4 w-4 text-[#f2b705]" /> : <MicOff className="h-4 w-4" />}
+                    {includeAudio ? <Mic className="h-4 w-4 text-[#00f0ff]" /> : <MicOff className="h-4 w-4" />}
                   </button>
                   <button
                     type="button"
                     onClick={() => setAudioOpts((a) => ({ ...a, enabled: !a.enabled }))}
                     className={`px-3 py-1.5 rounded text-xs font-mono font-semibold cursor-pointer ${
                       audioOpts.enabled
-                        ? "bg-[#f2b705] text-[#09090b]"
+                        ? "bg-[#00f0ff] text-[#09090b]"
                         : "border border-white/15 text-zinc-300"
                     }`}
                   >
@@ -1038,8 +1182,8 @@ export function VideoView({
                       }
                       className={`py-2 px-2.5 rounded border text-xs text-left cursor-pointer ${
                         active
-                          ? "border-[#f2b705] bg-[#f2b705]/12 text-[#f2b705] font-medium"
-                          : "border-white/10 bg-[#18181d] text-zinc-300 hover:border-white/25"
+                          ? "border-[#00f0ff] bg-[#00f0ff]/12 text-[#00f0ff] font-medium"
+                          : "border-white/10 bg-[#141418] text-zinc-300 hover:border-white/25"
                       }`}
                     >
                       {p.label}
@@ -1052,11 +1196,11 @@ export function VideoView({
               <div className="space-y-2 border-t border-white/8 pt-4">
                 <div className="flex justify-between text-xs">
                   <span className="font-medium text-zinc-300">Sample rate (4K / 8K master)</span>
-                  <span className="font-mono text-[11px] text-[#f2b705] tabular-nums">
+                  <span className="font-mono text-[11px] text-[#00f0ff] tabular-nums">
                     {(meter.actualSampleRate / 1000).toFixed(1)} kHz live
                   </span>
                 </div>
-                <div className="grid grid-cols-3 gap-1 bg-[#18181d] p-1 rounded-md">
+                <div className="grid grid-cols-3 gap-1 bg-[#141418] p-1 rounded-md">
                   {([48000, 96000, 192000] as AudioSampleRateTarget[]).map((sr) => (
                     <button
                       key={sr}
@@ -1070,7 +1214,7 @@ export function VideoView({
                       }}
                       className={`py-1.5 rounded text-[11px] font-mono cursor-pointer disabled:opacity-40 ${
                         audioOpts.sampleRateTarget === sr
-                          ? "bg-[#f2b705] text-[#09090b] font-semibold"
+                          ? "bg-[#00f0ff] text-[#09090b] font-semibold"
                           : "text-zinc-300"
                       }`}
                     >
@@ -1082,7 +1226,7 @@ export function VideoView({
                 <span className="block text-xs font-medium text-zinc-300 pt-1">
                   4K / 8K audio encoding bitrate
                 </span>
-                <div className="grid grid-cols-4 gap-1 bg-[#18181d] p-1 rounded-md">
+                <div className="grid grid-cols-4 gap-1 bg-[#141418] p-1 rounded-md">
                   {([128000, 256000, 320000, 510000] as AudioBitrateTarget[]).map((br) => (
                     <button
                       key={br}
@@ -1136,12 +1280,12 @@ export function VideoView({
               </div>
 
               {/* Live dBFS Telemetry */}
-              <div className="rounded border border-white/10 bg-[#18181d] p-3 space-y-2 text-[11px] font-mono tabular-nums">
+              <div className="rounded border border-white/10 bg-[#141418] p-3 space-y-2 text-[11px] font-mono tabular-nums">
                 <div className="flex justify-between text-zinc-400">
                   <span>Mic Input</span>
                   <span>{meter.inputDb.toFixed(1)} dBFS</span>
                 </div>
-                <div className="flex justify-between text-[#f2b705]">
+                <div className="flex justify-between text-[#00f0ff]">
                   <span>Enhanced Output</span>
                   <span>{meter.outputDb.toFixed(1)} dBFS</span>
                 </div>

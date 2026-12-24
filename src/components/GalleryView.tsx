@@ -71,7 +71,7 @@ export function GalleryView({
   }, [items, selected]);
 
   return (
-    <div className="flex-1 overflow-y-auto studio-scroll bg-[#080809] px-4 sm:px-8 py-6">
+    <div className="flex-1 overflow-y-auto studio-scroll bg-[#030304] px-4 sm:px-8 py-6">
       <div className="mx-auto max-w-6xl space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-white/10 pb-5">
           <div>
@@ -82,7 +82,7 @@ export function GalleryView({
               {items.length} local item{items.length === 1 ? "" : "s"} stored in browser IndexedDB · Originals are preserved on edit
             </p>
           </div>
-          <label className="px-4 py-2 rounded-lg border border-white/15 hover:border-[#f2b705] text-xs font-medium text-zinc-100 flex items-center gap-2 cursor-pointer self-start whitespace-nowrap">
+          <label className="px-4 py-2 rounded-lg border border-white/15 hover:border-[#00f0ff] text-xs font-medium text-zinc-100 flex items-center gap-2 cursor-pointer self-start whitespace-nowrap">
             <Upload className="h-3.5 w-3.5" />
             Import Photos
             <input
@@ -116,7 +116,7 @@ export function GalleryView({
               onClick={() => setFilter(id)}
               className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
                 filter === id
-                  ? "bg-[#f2b705] text-[#09090b] font-semibold"
+                  ? "bg-[#00f0ff] text-[#09090b] font-semibold"
                   : "text-zinc-300 hover:text-white"
               }`}
             >
@@ -126,7 +126,7 @@ export function GalleryView({
         </div>
 
         {filtered.length === 0 ? (
-          <div className="rounded-xl border border-white/10 bg-[#111114] px-6 py-16 text-center">
+          <div className="rounded-xl border border-white/10 bg-[#0b0b0e] px-6 py-16 text-center">
             <ImageIcon className="h-8 w-8 text-zinc-500 mx-auto mb-3" />
             <h2 className="text-base font-medium text-zinc-200">No media in this view yet</h2>
             <p className="text-sm text-zinc-500 mt-1 max-w-md mx-auto">
@@ -138,7 +138,7 @@ export function GalleryView({
             {filtered.map((item) => (
               <div
                 key={item.id}
-                className="group rounded-lg border border-white/10 bg-[#121216] overflow-hidden hover:border-[#f2b705]/60 transition-colors"
+                className="group rounded-lg border border-white/10 bg-[#121216] overflow-hidden hover:border-[#00f0ff]/60 transition-colors"
               >
                 <button
                   type="button"
@@ -169,10 +169,10 @@ export function GalleryView({
                       type="button"
                       onClick={() => void onToggleFavorite(item)}
                       aria-label="Toggle favorite"
-                      className="text-zinc-400 hover:text-[#f2b705] cursor-pointer shrink-0"
+                      className="text-zinc-400 hover:text-[#00f0ff] cursor-pointer shrink-0"
                     >
                       <Heart
-                        className={`h-3.5 w-3.5 ${item.favorite ? "fill-[#f2b705] text-[#f2b705]" : ""}`}
+                        className={`h-3.5 w-3.5 ${item.favorite ? "fill-[#00f0ff] text-[#00f0ff]" : ""}`}
                       />
                     </button>
                   </div>
@@ -216,7 +216,7 @@ export function GalleryView({
               />
             )}
           </div>
-          <aside className="w-full lg:w-[340px] shrink-0 border-t lg:border-t-0 lg:border-l border-white/10 bg-[#111114] p-5 flex flex-col justify-between gap-6 overflow-y-auto">
+          <aside className="w-full lg:w-[340px] shrink-0 border-t lg:border-t-0 lg:border-l border-white/10 bg-[#0b0b0e] p-5 flex flex-col justify-between gap-6 overflow-y-auto">
             <div className="space-y-5">
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
@@ -252,7 +252,7 @@ export function GalleryView({
                 {selected.lutName && (
                   <>
                     <dt className="text-zinc-500">LUT</dt>
-                    <dd className="text-[#f2b705] truncate">{selected.lutName}</dd>
+                    <dd className="text-[#00f0ff] truncate">{selected.lutName}</dd>
                   </>
                 )}
                 {selected.settingsSnapshot?.iso !== undefined && (
@@ -283,7 +283,7 @@ export function GalleryView({
                       onOpenInEditor(selected);
                       setSelected(null);
                     }}
-                    className="w-full py-2.5 rounded-lg bg-[#f2b705] text-[#09090b] text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer"
+                    className="w-full py-2.5 rounded-lg bg-[#00f0ff] text-[#09090b] text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer"
                   >
                     <SlidersHorizontal className="h-3.5 w-3.5" />
                     Open in Photo Editor
@@ -294,7 +294,7 @@ export function GalleryView({
                       onUseAsReference(selected);
                       setSelected(null);
                     }}
-                    className="w-full py-2.5 rounded-lg border border-white/15 text-zinc-100 hover:border-[#f2b705] text-xs font-medium flex items-center justify-center gap-2 cursor-pointer"
+                    className="w-full py-2.5 rounded-lg border border-white/15 text-zinc-100 hover:border-[#00f0ff] text-xs font-medium flex items-center justify-center gap-2 cursor-pointer"
                   >
                     <Palette className="h-3.5 w-3.5" />
                     Match Color Look in LUT Studio
@@ -305,7 +305,7 @@ export function GalleryView({
                       onAnalyzeInAiLab(selected);
                       setSelected(null);
                     }}
-                    className="w-full py-2.5 rounded-lg border border-white/15 text-zinc-100 hover:border-[#f2b705] text-xs font-medium flex items-center justify-center gap-2 cursor-pointer"
+                    className="w-full py-2.5 rounded-lg border border-white/15 text-zinc-100 hover:border-[#00f0ff] text-xs font-medium flex items-center justify-center gap-2 cursor-pointer"
                   >
                     <Sparkles className="h-3.5 w-3.5" />
                     Analyze in AI Lab (Opt-in)
@@ -326,11 +326,11 @@ export function GalleryView({
                 <button
                   type="button"
                   onClick={() => void onToggleFavorite(selected)}
-                  className="px-3 py-2 rounded-lg border border-white/15 text-xs text-zinc-100 hover:border-[#f2b705] cursor-pointer"
+                  className="px-3 py-2 rounded-lg border border-white/15 text-xs text-zinc-100 hover:border-[#00f0ff] cursor-pointer"
                   aria-label="Favorite"
                 >
                   <Heart
-                    className={`h-4 w-4 ${selected.favorite ? "fill-[#f2b705] text-[#f2b705]" : ""}`}
+                    className={`h-4 w-4 ${selected.favorite ? "fill-[#00f0ff] text-[#00f0ff]" : ""}`}
                   />
                 </button>
               </div>

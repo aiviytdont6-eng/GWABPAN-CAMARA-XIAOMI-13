@@ -282,7 +282,7 @@ export function EditorView({
   );
 
   return (
-    <div className="flex flex-1 min-h-0 flex-col lg:flex-row bg-[#080809]">
+    <div className="flex flex-1 min-h-0 flex-col lg:flex-row bg-[#030304]">
       <input
         ref={fileInputRef}
         type="file"
@@ -314,7 +314,7 @@ export function EditorView({
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="px-2.5 py-1.5 rounded border border-white/12 text-xs text-zinc-200 hover:border-[#f2b705] flex items-center gap-1.5 cursor-pointer"
+              className="px-2.5 py-1.5 rounded border border-white/12 text-xs text-zinc-200 hover:border-[#00f0ff] flex items-center gap-1.5 cursor-pointer"
             >
               <Upload className="h-3.5 w-3.5" /> Open
             </button>
@@ -327,7 +327,7 @@ export function EditorView({
                 setHistory([init]);
                 setHistoryIdx(0);
               }}
-              className="px-2.5 py-1.5 rounded border border-white/12 text-xs text-zinc-200 hover:border-[#f2b705] flex items-center gap-1.5 cursor-pointer"
+              className="px-2.5 py-1.5 rounded border border-white/12 text-xs text-zinc-200 hover:border-[#00f0ff] flex items-center gap-1.5 cursor-pointer"
             >
               <Grid className="h-3.5 w-3.5" /> Chart
             </button>
@@ -354,7 +354,7 @@ export function EditorView({
               onClick={() => setCompareSplit((v) => !v)}
               className={`px-2.5 py-1.5 rounded border text-xs cursor-pointer ${
                 compareSplit
-                  ? "border-[#f2b705] bg-[#f2b705]/15 text-[#f2b705]"
+                  ? "border-[#00f0ff] bg-[#00f0ff]/15 text-[#00f0ff]"
                   : "border-white/12 text-zinc-200"
               }`}
             >
@@ -377,7 +377,7 @@ export function EditorView({
                   style={{ clipPath: `inset(0 ${100 - splitPos}% 0 0)` }}
                 />
                 <div
-                  className="pointer-events-none absolute inset-y-0 w-[1.5px] bg-[#f2b705]"
+                  className="pointer-events-none absolute inset-y-0 w-[1.5px] bg-[#00f0ff]"
                   style={{ left: `${splitPos}%` }}
                 />
               </>
@@ -407,7 +407,7 @@ export function EditorView({
       </div>
 
       {/* Editor Inspector Sidebar */}
-      <aside className="w-full lg:w-[356px] shrink-0 border-t lg:border-t-0 lg:border-l border-white/10 bg-[#111114] flex flex-col max-h-[55vh] lg:max-h-full">
+      <aside className="w-full lg:w-[356px] shrink-0 border-t lg:border-t-0 lg:border-l border-white/10 bg-[#0b0b0e] flex flex-col max-h-[55vh] lg:max-h-full">
         <div className="p-3 border-b border-white/10">
           <HistogramCanvas histogram={histogram} width={320} height={62} className="w-full" />
         </div>
@@ -432,7 +432,7 @@ export function EditorView({
               onClick={() => setTab(id)}
               className={`px-2.5 py-1.5 rounded text-xs font-medium whitespace-nowrap cursor-pointer ${
                 tab === id
-                  ? "bg-[#f2b705] text-[#09090b] font-semibold"
+                  ? "bg-[#00f0ff] text-[#09090b] font-semibold"
                   : "text-zinc-300 hover:text-white"
               }`}
             >
@@ -560,7 +560,7 @@ export function EditorView({
 
           {tab === "curves" && (
             <div className="space-y-3">
-              <div className="grid grid-cols-4 gap-1 bg-[#18181d] p-1 rounded">
+              <div className="grid grid-cols-4 gap-1 bg-[#141418] p-1 rounded">
                 {(["master", "r", "g", "b"] as const).map((ch) => (
                   <button
                     key={ch}
@@ -627,7 +627,7 @@ export function EditorView({
                   <button
                     type="button"
                     onClick={() => commitChange((p) => ({ ...p, lutEnabled: !p.lutEnabled }))}
-                    className="font-mono text-[#f2b705] cursor-pointer"
+                    className="font-mono text-[#00f0ff] cursor-pointer"
                   >
                     {draft.lutEnabled ? "ON" : "BYPASS"}
                   </button>
@@ -635,7 +635,7 @@ export function EditorView({
                 <select
                   value={draft.lutId ?? ""}
                   onChange={(e) => commitChange((p) => ({ ...p, lutId: e.target.value || null }))}
-                  className="w-full rounded border border-white/12 bg-[#18181d] px-3 py-2 text-xs text-zinc-100"
+                  className="w-full rounded border border-white/12 bg-[#141418] px-3 py-2 text-xs text-zinc-100"
                 >
                   <option value="">None</option>
                   {luts.map((l) => (
@@ -667,7 +667,7 @@ export function EditorView({
                             transform: p.transform,
                           }))
                         }
-                        className="w-full text-left px-3 py-2 rounded border border-white/10 hover:border-[#f2b705] text-xs flex justify-between cursor-pointer"
+                        className="w-full text-left px-3 py-2 rounded border border-white/10 hover:border-[#00f0ff] text-xs flex justify-between cursor-pointer"
                       >
                         <span className="text-zinc-100">{pr.name}</span>
                         <span className="text-zinc-500 capitalize">{pr.source}</span>
@@ -684,7 +684,7 @@ export function EditorView({
                     value={presetName}
                     onChange={(e) => setPresetName(e.target.value)}
                     placeholder="Preset name…"
-                    className="flex-1 rounded border border-white/12 bg-[#18181d] px-2.5 py-1.5 text-xs text-zinc-100"
+                    className="flex-1 rounded border border-white/12 bg-[#141418] px-2.5 py-1.5 text-xs text-zinc-100"
                   />
                   <button
                     type="button"
@@ -700,7 +700,7 @@ export function EditorView({
                       setPresetName("");
                       setNotice("Preset saved.");
                     }}
-                    className="px-3 py-1.5 rounded bg-[#f2b705] text-[#09090b] text-xs font-semibold cursor-pointer"
+                    className="px-3 py-1.5 rounded bg-[#00f0ff] text-[#09090b] text-xs font-semibold cursor-pointer"
                   >
                     Save
                   </button>
@@ -732,7 +732,7 @@ export function EditorView({
                     };
                     commitChange((p) => ({ ...p, masks: [...p.masks, m] }));
                   }}
-                  className="flex-1 py-2 rounded border border-white/15 hover:border-[#f2b705] text-xs text-zinc-200 flex items-center justify-center gap-1 cursor-pointer"
+                  className="flex-1 py-2 rounded border border-white/15 hover:border-[#00f0ff] text-xs text-zinc-200 flex items-center justify-center gap-1 cursor-pointer"
                 >
                   <Plus className="h-3.5 w-3.5" /> Radial Mask
                 </button>
@@ -756,7 +756,7 @@ export function EditorView({
                     };
                     commitChange((p) => ({ ...p, masks: [...p.masks, m] }));
                   }}
-                  className="flex-1 py-2 rounded border border-white/15 hover:border-[#f2b705] text-xs text-zinc-200 flex items-center justify-center gap-1 cursor-pointer"
+                  className="flex-1 py-2 rounded border border-white/15 hover:border-[#00f0ff] text-xs text-zinc-200 flex items-center justify-center gap-1 cursor-pointer"
                 >
                   <Plus className="h-3.5 w-3.5" /> Linear Mask
                 </button>
@@ -773,14 +773,14 @@ export function EditorView({
                       masks: p.masks.map((x) => (x.id === m.id ? { ...x, ...patch } : x)),
                     }));
                   return (
-                    <div key={m.id} className="rounded border border-white/10 bg-[#18181d] p-3 space-y-2">
+                    <div key={m.id} className="rounded border border-white/10 bg-[#141418] p-3 space-y-2">
                       <div className="flex items-center justify-between text-xs">
                         <label className="flex items-center gap-2 text-zinc-100 font-medium cursor-pointer">
                           <input
                             type="checkbox"
                             checked={m.enabled}
                             onChange={(e) => updateMask({ enabled: e.target.checked })}
-                            className="accent-[#f2b705]"
+                            className="accent-[#00f0ff]"
                           />
                           {m.label}
                         </label>
@@ -812,7 +812,7 @@ export function EditorView({
                           type="checkbox"
                           checked={Boolean(m.invert)}
                           onChange={(e) => updateMask({ invert: e.target.checked })}
-                          className="accent-[#f2b705]"
+                          className="accent-[#00f0ff]"
                         />
                         Invert mask
                       </label>
@@ -834,7 +834,7 @@ export function EditorView({
                       transform: { ...p.transform, rotate90: (p.transform.rotate90 + 3) % 4 },
                     }))
                   }
-                  className="py-2 rounded border border-white/12 flex items-center justify-center text-zinc-200 hover:border-[#f2b705] cursor-pointer"
+                  className="py-2 rounded border border-white/12 flex items-center justify-center text-zinc-200 hover:border-[#00f0ff] cursor-pointer"
                   aria-label="Rotate left"
                 >
                   <RotateCcw className="h-4 w-4" />
@@ -847,7 +847,7 @@ export function EditorView({
                       transform: { ...p.transform, rotate90: (p.transform.rotate90 + 1) % 4 },
                     }))
                   }
-                  className="py-2 rounded border border-white/12 flex items-center justify-center text-zinc-200 hover:border-[#f2b705] cursor-pointer"
+                  className="py-2 rounded border border-white/12 flex items-center justify-center text-zinc-200 hover:border-[#00f0ff] cursor-pointer"
                   aria-label="Rotate right"
                 >
                   <RotateCw className="h-4 w-4" />
@@ -861,7 +861,7 @@ export function EditorView({
                     }))
                   }
                   className={`py-2 rounded border flex items-center justify-center cursor-pointer ${
-                    draft.transform.flipH ? "border-[#f2b705] text-[#f2b705]" : "border-white/12 text-zinc-200"
+                    draft.transform.flipH ? "border-[#00f0ff] text-[#00f0ff]" : "border-white/12 text-zinc-200"
                   }`}
                   aria-label="Flip horizontal"
                 >
@@ -876,7 +876,7 @@ export function EditorView({
                     }))
                   }
                   className={`py-2 rounded border flex items-center justify-center cursor-pointer ${
-                    draft.transform.flipV ? "border-[#f2b705] text-[#f2b705]" : "border-white/12 text-zinc-200"
+                    draft.transform.flipV ? "border-[#00f0ff] text-[#00f0ff]" : "border-white/12 text-zinc-200"
                   }`}
                   aria-label="Flip vertical"
                 >
@@ -894,7 +894,7 @@ export function EditorView({
               />
               <div className="space-y-1.5">
                 <span className="text-xs text-zinc-400">Crop ratio</span>
-                <div className="grid grid-cols-5 gap-1 bg-[#18181d] p-1 rounded">
+                <div className="grid grid-cols-5 gap-1 bg-[#141418] p-1 rounded">
                   {(["free", "4:3", "3:2", "16:9", "1:1"] as const).map((r) => (
                     <button
                       key={r}
@@ -902,7 +902,7 @@ export function EditorView({
                       onClick={() => commitChange((p) => ({ ...p, transform: { ...p.transform, cropAspect: r } }))}
                       className={`py-1 rounded text-[11px] font-mono cursor-pointer ${
                         draft.transform.cropAspect === r
-                          ? "bg-[#f2b705] text-[#09090b] font-semibold"
+                          ? "bg-[#00f0ff] text-[#09090b] font-semibold"
                           : "text-zinc-300"
                       }`}
                     >
@@ -947,7 +947,7 @@ export function EditorView({
             <select
               value={exportFormat}
               onChange={(e) => setExportFormat(e.target.value as "image/jpeg" | "image/png" | "image/webp")}
-              className="rounded border border-white/12 bg-[#18181d] px-2 py-1.5 text-zinc-200"
+              className="rounded border border-white/12 bg-[#141418] px-2 py-1.5 text-zinc-200"
             >
               <option value="image/jpeg">JPEG</option>
               <option value="image/png">PNG (Lossless)</option>
@@ -956,7 +956,7 @@ export function EditorView({
             <select
               value={exportMaxEdge}
               onChange={(e) => setExportMaxEdge(Number(e.target.value))}
-              className="rounded border border-white/12 bg-[#18181d] px-2 py-1.5 text-zinc-200"
+              className="rounded border border-white/12 bg-[#141418] px-2 py-1.5 text-zinc-200"
             >
               <option value={0}>Source ({origDims.w}×{origDims.h})</option>
               <option value={2048}>Max 2048px</option>
@@ -982,7 +982,7 @@ export function EditorView({
             <button
               type="button"
               onClick={() => void handleSaveCopy()}
-              className="flex-1 py-2 rounded-lg bg-[#f2b705] hover:bg-[#f7c733] text-[#09090b] text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer"
+              className="flex-1 py-2 rounded-lg bg-[#00f0ff] hover:bg-[#5ff7ff] text-[#09090b] text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer"
             >
               <Save className="h-3.5 w-3.5" /> Save Copy
             </button>

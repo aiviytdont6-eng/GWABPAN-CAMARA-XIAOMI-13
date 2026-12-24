@@ -9,7 +9,8 @@ export type NavTab =
   | "settings";
 
 export type GridOverlayType = "none" | "thirds" | "golden" | "diagonal";
-export type AspectRatioOption = "sensor" | "4:3" | "16:9" | "1:1" | "3:2";
+export type FramingMaskType = "none" | "2.39:1" | "1.85:1" | "16:9" | "4:3" | "1:1";
+export type AspectRatioOption = "sensor" | "4:3" | "16:9" | "1:1" | "3:2" | "2.39:1";
 export type AiQualityPreset = "battery" | "balanced" | "high";
 
 export interface NumericRange {
@@ -106,6 +107,20 @@ export interface AudioEnhanceOptions {
   noiseCut: number; // 0..100
   compression: number; // 0..100
   gainDb: number; // -6..12
+}
+
+export type LiveFxMode = "none" | "bw_classic" | "bw_noir" | "neon_edge" | "cyber_noir";
+
+export interface LiveFxOptions {
+  mode: LiveFxMode;
+  intensity: number; // 0..100
+}
+
+export interface TimeLapseConfig {
+  intervalSec: number; // 0.5..120
+  durationSec: number; // 0 = manual/unlimited, otherwise total seconds
+  outputFps: 24 | 30 | 60;
+  outputMode: "video" | "stills";
 }
 
 export interface CubeLut {
@@ -248,6 +263,8 @@ export interface GalleryItem {
 
 export interface AppSettings {
   defaultGrid: GridOverlayType;
+  defaultFramingMask: FramingMaskType;
+  framingMaskOpacity: number; // 0.25..0.95
   showHorizon: boolean;
   showHistogram: boolean;
   showZebras: boolean;

@@ -131,7 +131,7 @@ export function AiLabView({
   };
 
   return (
-    <div className="flex-1 overflow-y-auto studio-scroll bg-[#080809] px-4 sm:px-8 py-6">
+    <div className="flex-1 overflow-y-auto studio-scroll bg-[#030304] px-4 sm:px-8 py-6">
       <div className="mx-auto max-w-5xl space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-white/10 pb-5">
           <div>
@@ -156,7 +156,7 @@ export function AiLabView({
                 onClick={() => setMode(id)}
                 className={`px-3 py-1.5 rounded-md text-xs font-medium cursor-pointer whitespace-nowrap ${
                   mode === id
-                    ? "bg-[#f2b705] text-[#09090b] font-semibold"
+                    ? "bg-[#00f0ff] text-[#09090b] font-semibold"
                     : "text-zinc-300 hover:text-white"
                 }`}
               >
@@ -169,7 +169,7 @@ export function AiLabView({
         {/* Privacy & Consent Notice */}
         <div className="rounded-lg border border-white/12 bg-[#121216] p-4 space-y-3">
           <div className="flex items-start gap-3">
-            <ShieldCheck className="h-5 w-5 text-[#f2b705] shrink-0 mt-0.5" />
+            <ShieldCheck className="h-5 w-5 text-[#00f0ff] shrink-0 mt-0.5" />
             <div className="text-xs text-zinc-300 leading-relaxed space-y-1">
               <p className="font-medium text-white">Privacy & Cloud Processing Notice</p>
               <p>
@@ -182,7 +182,7 @@ export function AiLabView({
               type="checkbox"
               checked={settings.cloudAiConsentGiven}
               onChange={(e) => onUpdateSettings({ cloudAiConsentGiven: e.target.checked })}
-              className="accent-[#f2b705] h-4 w-4"
+              className="accent-[#00f0ff] h-4 w-4"
             />
             I consent to sending the selected image for on-demand analysis.
           </label>
@@ -233,7 +233,7 @@ export function AiLabView({
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="w-full py-2 rounded-lg border border-white/15 hover:border-[#f2b705] text-xs font-medium text-zinc-100 flex items-center justify-center gap-2 cursor-pointer"
+              className="w-full py-2 rounded-lg border border-white/15 hover:border-[#00f0ff] text-xs font-medium text-zinc-100 flex items-center justify-center gap-2 cursor-pointer"
             >
               <Upload className="h-3.5 w-3.5" /> Choose Photo
             </button>
@@ -249,7 +249,7 @@ export function AiLabView({
                 onChange={(e) => setNotes(e.target.value)}
                 rows={2}
                 placeholder="e.g., Aiming for a warm moody evening portrait, handheld…"
-                className="w-full rounded-lg border border-white/12 bg-[#121216] px-3 py-2 text-sm text-zinc-100 placeholder:text-zinc-600 focus:border-[#f2b705] focus:outline-none"
+                className="w-full rounded-lg border border-white/12 bg-[#121216] px-3 py-2 text-sm text-zinc-100 placeholder:text-zinc-600 focus:border-[#00f0ff] focus:outline-none"
               />
             </div>
 
@@ -257,7 +257,7 @@ export function AiLabView({
               type="button"
               disabled={!selectedBlob || loading || !settings.cloudAiConsentGiven}
               onClick={() => void handleAnalyze()}
-              className="px-5 py-2.5 rounded-lg bg-[#f2b705] hover:bg-[#f7c733] text-[#09090b] text-sm font-semibold flex items-center gap-2 cursor-pointer disabled:opacity-40"
+              className="px-5 py-2.5 rounded-lg bg-[#00f0ff] hover:bg-[#5ff7ff] text-[#09090b] text-sm font-semibold flex items-center gap-2 cursor-pointer disabled:opacity-40"
             >
               <Sparkles className="h-4 w-4" />
               {loading
@@ -280,7 +280,7 @@ export function AiLabView({
               <div className="rounded-lg border border-white/10 bg-[#121216] p-5 space-y-4 text-sm">
                 <div className="border-b border-white/10 pb-3">
                   <div className="text-xs text-zinc-400">Detected scene (assistive heuristic)</div>
-                  <div className="font-display text-2xl font-semibold text-[#f2b705]">
+                  <div className="font-display text-2xl font-semibold text-[#00f0ff]">
                     {sceneRes.scene}
                   </div>
                   <p className="text-xs text-zinc-400 mt-1">{sceneRes.confidenceNote}</p>
@@ -333,7 +333,7 @@ export function AiLabView({
               <div className="rounded-lg border border-white/10 bg-[#121216] p-5 space-y-4 text-xs">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/10 pb-3">
                   <div>
-                    <div className="font-display text-xl font-semibold text-[#f2b705]">
+                    <div className="font-display text-xl font-semibold text-[#00f0ff]">
                       {lookRes.lookName}
                     </div>
                     <p className="text-zinc-400 mt-0.5">{lookRes.moodSummary}</p>
@@ -341,7 +341,7 @@ export function AiLabView({
                   <button
                     type="button"
                     onClick={() => applyLookToEditor(lookRes)}
-                    className="px-4 py-2 rounded-lg bg-[#f2b705] text-[#09090b] font-semibold cursor-pointer whitespace-nowrap"
+                    className="px-4 py-2 rounded-lg bg-[#00f0ff] text-[#09090b] font-semibold cursor-pointer whitespace-nowrap"
                   >
                     Save & Apply in Editor
                   </button>

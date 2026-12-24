@@ -113,7 +113,7 @@ export function ProView({ camera, onSavePhoto }: ProViewProps) {
   const supportedCount = PRO_CONTROLS.filter((c) => Boolean(caps[c.key])).length;
 
   return (
-    <div className="flex-1 overflow-y-auto studio-scroll bg-[#080809] px-4 sm:px-8 py-6">
+    <div className="flex-1 overflow-y-auto studio-scroll bg-[#030304] px-4 sm:px-8 py-6">
       <div className="mx-auto max-w-5xl space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-white/10 pb-5">
           <div>
@@ -138,7 +138,7 @@ export function ProView({ camera, onSavePhoto }: ProViewProps) {
                   onClick={() => setSection(t.id as "manual" | "action" | "astro")}
                   className={`px-3 py-1.5 rounded-md text-xs font-medium flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
                     section === t.id
-                      ? "bg-[#f2b705] text-[#09090b] font-semibold"
+                      ? "bg-[#00f0ff] text-[#09090b] font-semibold"
                       : "text-zinc-300 hover:text-white"
                   }`}
                 >
@@ -151,7 +151,7 @@ export function ProView({ camera, onSavePhoto }: ProViewProps) {
         </div>
 
         {statusMsg && (
-          <div className="rounded-md border border-[#f2b705]/40 bg-[#f2b705]/10 px-4 py-2 text-xs text-[#f2b705]">
+          <div className="rounded-md border border-[#00f0ff]/40 bg-[#00f0ff]/10 px-4 py-2 text-xs text-[#00f0ff]">
             {statusMsg}
           </div>
         )}
@@ -169,7 +169,7 @@ export function ProView({ camera, onSavePhoto }: ProViewProps) {
                 <button
                   type="button"
                   onClick={() => void camera.startCamera()}
-                  className="px-4 py-2.5 rounded-lg bg-[#f2b705] text-[#09090b] text-sm font-semibold cursor-pointer whitespace-nowrap"
+                  className="px-4 py-2.5 rounded-lg bg-[#00f0ff] text-[#09090b] text-sm font-semibold cursor-pointer whitespace-nowrap"
                 >
                   Enable Camera
                 </button>
@@ -200,7 +200,7 @@ export function ProView({ camera, onSavePhoto }: ProViewProps) {
                             onClick={() => void handleApply(m.key, opt)}
                             className={`px-2.5 py-1 rounded text-xs font-mono border cursor-pointer ${
                               m.current === opt
-                                ? "border-[#f2b705] bg-[#f2b705]/15 text-[#f2b705]"
+                                ? "border-[#00f0ff] bg-[#00f0ff]/15 text-[#00f0ff]"
                                 : "border-white/10 text-zinc-300 hover:border-white/25"
                             }`}
                           >
@@ -290,7 +290,7 @@ export function ProView({ camera, onSavePhoto }: ProViewProps) {
                         await handleApply("exposureMode", "manual");
                         await handleApply("exposureTime", Math.max(caps.exposureTime!.min, Math.min(caps.exposureTime!.max, 10000 / denom)));
                       }}
-                      className="px-3 py-1.5 rounded border border-white/15 text-xs font-mono text-zinc-100 hover:border-[#f2b705] cursor-pointer"
+                      className="px-3 py-1.5 rounded border border-white/15 text-xs font-mono text-zinc-100 hover:border-[#00f0ff] cursor-pointer"
                     >
                       1/{denom}s
                     </button>
@@ -311,7 +311,7 @@ export function ProView({ camera, onSavePhoto }: ProViewProps) {
         {section === "astro" && (
           <div className="space-y-6">
             <div className="rounded-lg border border-amber-400/25 bg-[#141310] p-5 space-y-2">
-              <div className="flex items-center gap-2 text-[#f2b705] text-sm font-semibold">
+              <div className="flex items-center gap-2 text-[#00f0ff] text-sm font-semibold">
                 <AlertTriangle className="h-4 w-4" />
                 Realistic Astrophotography Limitations
               </div>
@@ -333,7 +333,7 @@ export function ProView({ camera, onSavePhoto }: ProViewProps) {
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
                   <h2 className="font-display text-lg font-semibold text-white flex items-center gap-2">
-                    <Layers className="h-4 w-4 text-[#f2b705]" />
+                    <Layers className="h-4 w-4 text-[#00f0ff]" />
                     Multi-Frame Astro & Noise-Reduction Stacker
                   </h2>
                   <p className="text-xs text-zinc-400 mt-0.5">
@@ -355,7 +355,7 @@ export function ProView({ camera, onSavePhoto }: ProViewProps) {
                 <button
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
-                  className="px-4 py-2 rounded-lg border border-white/15 text-xs font-medium text-zinc-100 hover:border-[#f2b705] flex items-center gap-2 cursor-pointer whitespace-nowrap"
+                  className="px-4 py-2 rounded-lg border border-white/15 text-xs font-medium text-zinc-100 hover:border-[#00f0ff] flex items-center gap-2 cursor-pointer whitespace-nowrap"
                 >
                   <Upload className="h-3.5 w-3.5" />
                   Select Frames ({stackFiles.length})
@@ -377,7 +377,7 @@ export function ProView({ camera, onSavePhoto }: ProViewProps) {
                       onClick={() => setStackMode(m.id)}
                       className={`px-3 py-1.5 rounded text-xs cursor-pointer ${
                         stackMode === m.id
-                          ? "bg-[#f2b705] text-[#09090b] font-semibold"
+                          ? "bg-[#00f0ff] text-[#09090b] font-semibold"
                           : "text-zinc-300 hover:text-white"
                       }`}
                     >
@@ -389,7 +389,7 @@ export function ProView({ camera, onSavePhoto }: ProViewProps) {
                   type="button"
                   disabled={stackFiles.length < 2 || stacking}
                   onClick={() => void runAstroStack()}
-                  className="px-4 py-2 rounded-lg bg-[#f2b705] text-[#09090b] text-xs font-semibold cursor-pointer disabled:opacity-40"
+                  className="px-4 py-2 rounded-lg bg-[#00f0ff] text-[#09090b] text-xs font-semibold cursor-pointer disabled:opacity-40"
                 >
                   {stacking ? "Stacking…" : "Stack Frames"}
                 </button>

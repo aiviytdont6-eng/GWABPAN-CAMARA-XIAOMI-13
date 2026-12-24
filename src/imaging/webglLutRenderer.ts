@@ -1,4 +1,4 @@
-import type { CubeLut, VideoEnhanceOptions } from "../types/camera";
+import type { CubeLut, LiveFxMode, LiveFxOptions, VideoEnhanceOptions } from "../types/camera";
 import type { StabilizerVector } from "../video/proStabilizer";
 
 const VERTEX_SHADER_SRC = `
@@ -35,6 +35,10 @@ uniform float u_enhanceShadowLift;
 uniform float u_enhanceDenoise;
 uniform float u_enhanceVibrance;
 uniform vec2 u_texelSize;
+
+// Live Monochrome & Subtle Neon FX uniforms
+uniform float u_fxMode; // 0=none, 1=bw_classic, 2=bw_noir, 3=neon_edge, 4=cyber_noir
+uniform float u_fxIntensity;
 
 vec3 sampleLut3D(vec3 color) {
   float N = u_lutSize;
@@ -110,6 +114,51 @@ vec3 applyVideoEnhance(vec3 col, vec2 uv) {
   return col;
 }
 
+vec3 applyLiveFx(vec3 col, vec2 uv) {
+  if (u_fxMode < 0.5 || u_fxIntensity <= 0.001) {
+    return col;
+  }
+
+  vec3 orig = col;
+  float luma = dot(col, vec3(0.2126, 0.7152, 0.0722));
+  vec3 result = col;
+
+  if (u_fxMode < 1.5) {
+    // 1: B&W Classic (Crisp luminance monochrome with subtle S-curve)
+    float s = smoothstep(0.03, 0.97, luma);
+    float bw = mix(luma, s, 0.38);
+    result = vec3(bw);
+  } else if (u_fxMode < 2.5) {
+    // 2: B&W Noir Film (Deep shadows + silver halide midtone pop)
+    float noir = pow(clamp(luma, 0.0, 1.0), 1.15);
+    noir = smoothstep(0.06, 0.94, noir);
+    result = vec3(noir);
+  } else {
+    // Edge magnitude & highlight energy for subtle Neon Halation / Edge glow
+    vec2 dx = vec2(u_texelSize.x * 1.5, 0.0);
+    vec2 dy = vec2(0.0, u_texelSize.y * 1.5);
+    float lR = dot(texture2D(u_tex, clamp(uv + dx, 0.0, 1.0)).rgb, vec3(0.299, 0.587, 0.114));
+    float lL = dot(texture2D(u_tex, clamp(uv - dx, 0.0, 1.0)).rgb, vec3(0.299, 0.587, 0.114));
+    float lU = dot(texture2D(u_tex, clamp(uv + dy, 0.0, 1.0)).rgb, vec3(0.299, 0.587, 0.114));
+    float lD = dot(texture2D(u_tex, clamp(uv - dy, 0.0, 1.0)).rgb, vec3(0.299, 0.587, 0.114));
+    float edge = clamp((abs(lR - lL) + abs(lU - lD)) * 2.4, 0.0, 1.0);
+    float hiGlow = smoothstep(0.72, 1.0, luma);
+    vec3 neonTint = mix(vec3(0.0, 0.94, 1.0), vec3(1.0, 0.18, 0.58), smoothstep(0.35, 0.85, col.r - col.b + 0.5));
+
+    if (u_fxMode < 3.5) {
+      // 3: Subtle Neon Edge & Highlight Bloom over natural color
+      result = clamp(col + neonTint * (edge * 0.28 + hiGlow * 0.2), 0.0, 1.0);
+    } else {
+      // 4: Cyber Noir (Crisp B&W Noir + subtle electric cyan/magenta neon edge/highlight accent)
+      float noir = smoothstep(0.05, 0.95, pow(clamp(luma, 0.0, 1.0), 1.12));
+      vec3 mono = vec3(noir * 0.94);
+      result = clamp(mono + neonTint * (edge * 0.38 + hiGlow * 0.24), 0.0, 1.0);
+    }
+  }
+
+  return mix(orig, result, u_fxIntensity);
+}
+
 void main() {
   vec2 uv = computeStableUv(v_uv);
   vec4 base = texture2D(u_tex, uv);
@@ -129,6 +178,8 @@ void main() {
     vec3 graded = sampleLut3D(col);
     col = mix(col, graded, u_intensity);
   }
+
+  col = applyLiveFx(col, uv);
 
   gl_FragColor = vec4(col, 1.0);
 }
@@ -183,6 +234,8 @@ export class WebGlLutRenderer {
     enhanceDenoise: WebGLUniformLocation | null;
     enhanceVibrance: WebGLUniformLocation | null;
     texelSize: WebGLUniformLocation | null;
+    fxMode: WebGLUniformLocation | null;
+    fxIntensity: WebGLUniformLocation | null;
   };
 
   constructor(canvas: HTMLCanvasElement) {
@@ -256,6 +309,8 @@ export class WebGlLutRenderer {
       enhanceDenoise: gl.getUniformLocation(program, "u_enhanceDenoise"),
       enhanceVibrance: gl.getUniformLocation(program, "u_enhanceVibrance"),
       texelSize: gl.getUniformLocation(program, "u_texelSize"),
+      fxMode: gl.getUniformLocation(program, "u_fxMode"),
+      fxIntensity: gl.getUniformLocation(program, "u_fxIntensity"),
     };
 
     gl.uniform1i(this.uniforms.tex, 0);
@@ -314,6 +369,7 @@ export class WebGlLutRenderer {
       split?: number; // 0..1
       enhance?: VideoEnhanceOptions;
       stability?: StabilizerVector;
+      liveFx?: LiveFxOptions;
       skipDuplicateVideoFrame?: boolean;
     }
   ): boolean {
@@ -376,6 +432,17 @@ export class WebGlLutRenderer {
     gl.uniform1f(this.uniforms.enhanceDenoise, enhOn ? (enh?.denoise ?? 0) / 100 : 0);
     gl.uniform1f(this.uniforms.enhanceVibrance, enhOn ? (enh?.vibrance ?? 0) / 100 : 0);
     gl.uniform2f(this.uniforms.texelSize, 1 / sw, 1 / sh);
+
+    const fxModeMap: Record<LiveFxMode, number> = {
+      none: 0,
+      bw_classic: 1,
+      bw_noir: 2,
+      neon_edge: 3,
+      cyber_noir: 4,
+    };
+    const fx = options.liveFx;
+    gl.uniform1f(this.uniforms.fxMode, fx ? fxModeMap[fx.mode] : 0);
+    gl.uniform1f(this.uniforms.fxIntensity, fx && fx.mode !== "none" ? fx.intensity / 100 : 0);
 
     gl.drawArrays(gl.TRIANGLES, 0, 6);
     return true;

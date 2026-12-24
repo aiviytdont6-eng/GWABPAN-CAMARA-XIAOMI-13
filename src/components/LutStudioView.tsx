@@ -156,7 +156,7 @@ export function LutStudioView({
   };
 
   return (
-    <div className="flex-1 overflow-y-auto studio-scroll bg-[#080809] px-4 sm:px-8 py-6">
+    <div className="flex-1 overflow-y-auto studio-scroll bg-[#030304] px-4 sm:px-8 py-6">
       <div className="mx-auto max-w-6xl space-y-8">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-white/10 pb-5">
           <div>
@@ -182,7 +182,7 @@ export function LutStudioView({
             <button
               type="button"
               onClick={() => cubeInputRef.current?.click()}
-              className="px-4 py-2 rounded-lg bg-[#f2b705] hover:bg-[#f7c733] text-[#09090b] text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
+              className="px-4 py-2 rounded-lg bg-[#00f0ff] hover:bg-[#5ff7ff] text-[#09090b] text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
             >
               <Upload className="h-3.5 w-3.5" /> Import .cube LUT
             </button>
@@ -200,7 +200,7 @@ export function LutStudioView({
             <button
               type="button"
               onClick={() => packInputRef.current?.click()}
-              className="px-3.5 py-2 rounded-lg border border-white/15 text-xs text-zinc-200 hover:border-[#f2b705] cursor-pointer"
+              className="px-3.5 py-2 rounded-lg border border-white/15 text-xs text-zinc-200 hover:border-[#00f0ff] cursor-pointer"
             >
               Import Pack
             </button>
@@ -208,7 +208,7 @@ export function LutStudioView({
               type="button"
               onClick={handleExportPresetPack}
               disabled={presets.length === 0}
-              className="px-3.5 py-2 rounded-lg border border-white/15 text-xs text-zinc-200 hover:border-[#f2b705] disabled:opacity-40 cursor-pointer"
+              className="px-3.5 py-2 rounded-lg border border-white/15 text-xs text-zinc-200 hover:border-[#00f0ff] disabled:opacity-40 cursor-pointer"
             >
               Export Pack
             </button>
@@ -235,13 +235,13 @@ export function LutStudioView({
             <div className="relative rounded-lg border border-white/10 bg-[#0b0b0e] overflow-hidden">
               <canvas ref={glCanvasRef} className="block w-full h-auto" />
               <div
-                className="pointer-events-none absolute inset-y-0 w-[1.5px] bg-[#f2b705]"
+                className="pointer-events-none absolute inset-y-0 w-[1.5px] bg-[#00f0ff]"
                 style={{ left: `${splitPos}%` }}
               />
               <span className="pointer-events-none absolute top-3 left-3 bg-black/75 px-2 py-0.5 rounded font-mono text-[10px] text-zinc-200">
                 Original
               </span>
-              <span className="pointer-events-none absolute top-3 right-3 bg-black/75 px-2 py-0.5 rounded font-mono text-[10px] text-[#f2b705]">
+              <span className="pointer-events-none absolute top-3 right-3 bg-black/75 px-2 py-0.5 rounded font-mono text-[10px] text-[#00f0ff]">
                 {activeLut?.name ?? "None"} · {lutIntensity}%
               </span>
             </div>
@@ -289,7 +289,7 @@ export function LutStudioView({
               <button
                 type="button"
                 onClick={() => sampleInputRef.current?.click()}
-                className="px-3 py-1.5 rounded border border-white/15 text-zinc-200 hover:border-[#f2b705] cursor-pointer whitespace-nowrap"
+                className="px-3 py-1.5 rounded border border-white/15 text-zinc-200 hover:border-[#00f0ff] cursor-pointer whitespace-nowrap"
               >
                 Test Own Photo
               </button>
@@ -305,7 +305,7 @@ export function LutStudioView({
                   <div
                     key={lut.id}
                     className={`rounded-md border p-3 transition-colors ${
-                      selected ? "border-[#f2b705] bg-[#f2b705]/8" : "border-white/10 bg-[#18181d]"
+                      selected ? "border-[#00f0ff] bg-[#00f0ff]/8" : "border-white/10 bg-[#141418]"
                     }`}
                   >
                     <div className="flex items-start justify-between gap-2">
@@ -324,9 +324,9 @@ export function LutStudioView({
                           type="button"
                           onClick={() => onToggleFavoriteLut(lut.id)}
                           aria-label="Favorite LUT"
-                          className="p-1 text-zinc-400 hover:text-[#f2b705] cursor-pointer"
+                          className="p-1 text-zinc-400 hover:text-[#00f0ff] cursor-pointer"
                         >
-                          <Heart className={`h-3.5 w-3.5 ${lut.favorite ? "fill-[#f2b705] text-[#f2b705]" : ""}`} />
+                          <Heart className={`h-3.5 w-3.5 ${lut.favorite ? "fill-[#00f0ff] text-[#00f0ff]" : ""}`} />
                         </button>
                         <button
                           type="button"
@@ -366,7 +366,7 @@ export function LutStudioView({
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div>
               <h2 className="font-display text-xl font-semibold text-white flex items-center gap-2">
-                <Palette className="h-5 w-5 text-[#f2b705]" />
+                <Palette className="h-5 w-5 text-[#00f0ff]" />
                 On-Device Reference Color Match
               </h2>
               <p className="text-sm text-zinc-400 mt-1">
@@ -393,7 +393,7 @@ export function LutStudioView({
             <button
               type="button"
               onClick={() => refInputRef.current?.click()}
-              className="px-4 py-2 rounded-lg border border-white/15 hover:border-[#f2b705] text-xs font-medium text-zinc-100 flex items-center gap-2 cursor-pointer self-start"
+              className="px-4 py-2 rounded-lg border border-white/15 hover:border-[#00f0ff] text-xs font-medium text-zinc-100 flex items-center gap-2 cursor-pointer self-start"
             >
               <Upload className="h-3.5 w-3.5" /> Choose Reference Image
             </button>
@@ -479,7 +479,7 @@ export function LutStudioView({
                     type="text"
                     value={refName}
                     onChange={(e) => setRefName(e.target.value)}
-                    className="rounded border border-white/12 bg-[#18181d] px-3 py-2 text-xs text-zinc-100 min-w-[180px]"
+                    className="rounded border border-white/12 bg-[#141418] px-3 py-2 text-xs text-zinc-100 min-w-[180px]"
                     placeholder="Look name"
                   />
                   <button
@@ -494,7 +494,7 @@ export function LutStudioView({
                       onSelectLut(lut.id);
                       setParseMessage({ kind: "ok", text: `Generated 3D LUT "${lut.name}" and loaded it live.` });
                     }}
-                    className="px-4 py-2 rounded-lg bg-[#f2b705] text-[#09090b] text-xs font-semibold cursor-pointer"
+                    className="px-4 py-2 rounded-lg bg-[#00f0ff] text-[#09090b] text-xs font-semibold cursor-pointer"
                   >
                     Generate 3D LUT
                   </button>
@@ -517,7 +517,7 @@ export function LutStudioView({
                       });
                       onApplyGradingInEditor(g);
                     }}
-                    className="px-4 py-2 rounded-lg border border-white/15 text-xs text-zinc-100 hover:border-[#f2b705] cursor-pointer"
+                    className="px-4 py-2 rounded-lg border border-white/15 text-xs text-zinc-100 hover:border-[#00f0ff] cursor-pointer"
                   >
                     Save & Apply in Editor
                   </button>
@@ -529,7 +529,7 @@ export function LutStudioView({
               </div>
             </div>
           ) : (
-            <div className="rounded-xl border border-white/10 bg-[#111114] px-6 py-10 text-center text-sm text-zinc-400">
+            <div className="rounded-xl border border-white/10 bg-[#0b0b0e] px-6 py-10 text-center text-sm text-zinc-400">
               Select a reference photo from disk or open any Gallery shot and click “Match Color Look in LUT Studio”.
             </div>
           )}

@@ -1,6 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
 import { Trash2 } from "lucide-react";
-import type { AiQualityPreset, AppSettings, GridOverlayType } from "../types/camera";
+import type {
+  AiQualityPreset,
+  AppSettings,
+  FramingMaskType,
+  GridOverlayType,
+} from "../types/camera";
 import type { CameraStreamState } from "../camera/useCameraStream";
 import { probeWebGlCapabilities } from "../imaging/webglLutRenderer";
 import { formatBytes } from "../camera/mediaHelpers";
@@ -111,7 +116,7 @@ export function SettingsView({
   ];
 
   return (
-    <div className="flex-1 overflow-y-auto studio-scroll bg-[#080809] px-4 sm:px-8 py-6">
+    <div className="flex-1 overflow-y-auto studio-scroll bg-[#030304] px-4 sm:px-8 py-6">
       <div className="mx-auto max-w-5xl space-y-8">
         <div className="border-b border-white/10 pb-5">
           <h1 className="font-display text-2xl sm:text-3xl font-semibold tracking-tight text-white">
@@ -132,13 +137,51 @@ export function SettingsView({
               <select
                 value={settings.defaultGrid}
                 onChange={(e) => onUpdateSettings({ defaultGrid: e.target.value as GridOverlayType })}
-                className="w-full rounded border border-white/12 bg-[#18181d] px-3 py-2 text-xs text-zinc-100"
+                className="w-full rounded border border-white/12 bg-[#141418] px-3 py-2 text-xs text-zinc-100"
               >
                 <option value="none">None</option>
-                <option value="thirds">Rule of Thirds</option>
-                <option value="golden">Golden Ratio</option>
+                <option value="thirds">3×3 Grid (Rule of Thirds)</option>
+                <option value="golden">Golden Ratio (Phi + Spiral)</option>
                 <option value="diagonal">Diagonals</option>
               </select>
+            </div>
+
+            <div className="space-y-1.5">
+              <label className="block text-xs text-zinc-400">Default aspect framing mask</label>
+              <select
+                value={settings.defaultFramingMask}
+                onChange={(e) =>
+                  onUpdateSettings({ defaultFramingMask: e.target.value as FramingMaskType })
+                }
+                className="w-full rounded border border-white/12 bg-[#141418] px-3 py-2 text-xs text-zinc-100"
+              >
+                <option value="none">None (Full Frame)</option>
+                <option value="2.39:1">Anamorphic 2.39:1 Scope</option>
+                <option value="1.85:1">Cinema 1.85:1 Flat</option>
+                <option value="16:9">16:9 Widescreen</option>
+                <option value="4:3">4:3 Classic</option>
+                <option value="1:1">1:1 Square</option>
+              </select>
+            </div>
+
+            <div className="space-y-0.5">
+              <div className="flex justify-between text-xs text-zinc-400">
+                <span>Framing mask bar dimming</span>
+                <span className="font-mono tabular-nums text-zinc-200">
+                  {Math.round(settings.framingMaskOpacity * 100)}%
+                </span>
+              </div>
+              <input
+                type="range"
+                min={0.25}
+                max={0.95}
+                step={0.05}
+                value={settings.framingMaskOpacity}
+                onChange={(e) =>
+                  onUpdateSettings({ framingMaskOpacity: Number(e.target.value) })
+                }
+                className="cam-slider"
+              />
             </div>
 
             <div className="space-y-1.5">
@@ -146,7 +189,7 @@ export function SettingsView({
               <select
                 value={settings.aiQuality}
                 onChange={(e) => onUpdateSettings({ aiQuality: e.target.value as AiQualityPreset })}
-                className="w-full rounded border border-white/12 bg-[#18181d] px-3 py-2 text-xs text-zinc-100"
+                className="w-full rounded border border-white/12 bg-[#141418] px-3 py-2 text-xs text-zinc-100"
               >
                 <option value="battery">Battery Saver (Low overlay refresh)</option>
                 <option value="balanced">Balanced (Default)</option>
@@ -161,7 +204,7 @@ export function SettingsView({
                   type="checkbox"
                   checked={settings.mirrorFrontCamera}
                   onChange={(e) => onUpdateSettings({ mirrorFrontCamera: e.target.checked })}
-                  className="accent-[#f2b705] h-4 w-4"
+                  className="accent-[#00f0ff] h-4 w-4"
                 />
               </label>
               <label className="flex items-center justify-between cursor-pointer">
@@ -170,7 +213,7 @@ export function SettingsView({
                   type="checkbox"
                   checked={settings.showHistogram}
                   onChange={(e) => onUpdateSettings({ showHistogram: e.target.checked })}
-                  className="accent-[#f2b705] h-4 w-4"
+                  className="accent-[#00f0ff] h-4 w-4"
                 />
               </label>
               <label className="flex items-center justify-between cursor-pointer">
@@ -179,7 +222,7 @@ export function SettingsView({
                   type="checkbox"
                   checked={settings.showHorizon}
                   onChange={(e) => onUpdateSettings({ showHorizon: e.target.checked })}
-                  className="accent-[#f2b705] h-4 w-4"
+                  className="accent-[#00f0ff] h-4 w-4"
                 />
               </label>
             </div>
@@ -197,7 +240,7 @@ export function SettingsView({
                     defaultExportFormat: e.target.value as "image/jpeg" | "image/png" | "image/webp",
                   })
                 }
-                className="w-full rounded border border-white/12 bg-[#18181d] px-3 py-2 text-xs text-zinc-100"
+                className="w-full rounded border border-white/12 bg-[#141418] px-3 py-2 text-xs text-zinc-100"
               >
                 <option value="image/jpeg">JPEG</option>
                 <option value="image/png">PNG (Lossless)</option>

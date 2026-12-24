@@ -186,16 +186,20 @@ export default function App() {
   const lastCaptured = gallery[0] ?? null;
 
   return (
-    <div className="min-h-screen h-screen flex flex-col md:flex-row bg-[#080809] text-[#F4F4F5] overflow-hidden">
+    <div className="min-h-screen h-screen flex flex-col md:flex-row bg-[#030304] text-[#fafafa] overflow-hidden">
       {/* Desktop Left Navigation Rail */}
       <nav
         aria-label="Primary navigation"
-        className="hidden md:flex md:w-[196px] shrink-0 flex-col border-r border-white/10 bg-[#0d0d10] px-3 py-5 justify-between"
+        className="hidden md:flex md:w-[202px] shrink-0 flex-col border-r border-white/10 bg-[#070709] px-3 py-5 justify-between"
       >
         <div className="space-y-6">
-          <div className="px-2">
-            <div className="font-display text-base font-bold tracking-tight text-white whitespace-nowrap">
+          <div className="px-2 pb-3 border-b border-white/10">
+            <div className="font-display text-base font-bold tracking-tight text-white whitespace-nowrap flex items-center gap-2">
+              <span className="inline-block h-2 w-2 rounded-full bg-[#00f0ff] shadow-[0_0_8px_#00f0ff]" />
               ABHI AI CAMERA
+            </div>
+            <div className="mt-1 font-mono text-[10px] tracking-widest uppercase text-zinc-400">
+              NOIR · NEON STUDIO
             </div>
           </div>
 
@@ -208,13 +212,13 @@ export default function App() {
                   key={item.id}
                   type="button"
                   onClick={() => setTab(item.id)}
-                  className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors cursor-pointer whitespace-nowrap ${
+                  className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all cursor-pointer whitespace-nowrap border ${
                     active
-                      ? "bg-[#f2b705] text-[#09090b] font-semibold"
-                      : "text-zinc-300 hover:bg-white/6 hover:text-white"
+                      ? "bg-white text-[#030304] border-[#00f0ff]/70 font-semibold shadow-[0_0_16px_rgba(0,240,255,0.18)]"
+                      : "border-transparent text-zinc-300 hover:bg-white/6 hover:text-white"
                   }`}
                 >
-                  <Icon className="h-4 w-4 shrink-0" />
+                  <Icon className={`h-4 w-4 shrink-0 ${active ? "text-[#030304]" : "text-zinc-400"}`} />
                   <span>{item.label}</span>
                 </button>
               );
@@ -223,7 +227,7 @@ export default function App() {
         </div>
 
         <div className="px-2 text-[11px] text-zinc-500 leading-snug">
-          On-device processing by default. Browser Web API mode.
+          On-device monochrome & neon GPU pipeline.
         </div>
       </nav>
 
@@ -348,7 +352,7 @@ export default function App() {
       {/* Mobile Bottom Navigation Bar */}
       <nav
         aria-label="Mobile navigation"
-        className="md:hidden shrink-0 border-t border-white/10 bg-[#0d0d10] flex overflow-x-auto px-1 py-1.5 gap-0.5 studio-scroll"
+        className="md:hidden shrink-0 border-t border-white/10 bg-[#070709] flex overflow-x-auto px-1 py-1.5 gap-0.5 studio-scroll"
       >
         {NAV_ITEMS.map((item) => {
           const Icon = item.icon;
@@ -358,8 +362,10 @@ export default function App() {
               key={item.id}
               type="button"
               onClick={() => setTab(item.id)}
-              className={`min-w-[64px] flex-1 min-h-[46px] flex flex-col items-center justify-center gap-0.5 rounded-md px-2 text-[10px] font-medium whitespace-nowrap cursor-pointer ${
-                active ? "text-[#f2b705] bg-white/6" : "text-zinc-400"
+              className={`min-w-[64px] flex-1 min-h-[46px] flex flex-col items-center justify-center gap-0.5 rounded-md px-2 text-[10px] font-medium whitespace-nowrap cursor-pointer transition-all ${
+                active
+                  ? "text-[#030304] bg-white font-semibold shadow-[0_0_12px_rgba(0,240,255,0.22)]"
+                  : "text-zinc-400"
               }`}
             >
               <Icon className="h-4 w-4" />

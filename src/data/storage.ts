@@ -17,6 +17,8 @@ const LUTS_KEY = "abhi_cam_custom_luts_v1";
 
 export const DEFAULT_SETTINGS: AppSettings = {
   defaultGrid: "thirds",
+  defaultFramingMask: "none",
+  framingMaskOpacity: 0.72,
   showHorizon: true,
   showHistogram: true,
   showZebras: false,

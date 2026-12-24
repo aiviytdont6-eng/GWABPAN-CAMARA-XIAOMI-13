@@ -87,6 +87,7 @@ export function cropCanvasToAspect(
     "16:9": 16 / 9,
     "1:1": 1,
     "3:2": 3 / 2,
+    "2.39:1": 2.39,
   };
   const target = ratioMap[aspect];
   const sw = src.width;
